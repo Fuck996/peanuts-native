@@ -11,7 +11,8 @@ class Routes(unittest.TestCase):
             self.assertIn('DisplayZh.set(value, s)', text)
         adapter=(JAVA/'dev/peanuts/i18n/DisplayZh.java').read_text()
         self.assertIn('setTag(R.id.peanuts_source_text, source)', adapter)
-        self.assertIn('view.setText(L10n.tr(source))', adapter)
+        self.assertIn('view.setText(display(source))', adapter)
+        self.assertIn('SpannableStringBuilder', adapter)
     def test_settings_and_games(self):
         for file in ('SettingsPage.java','GamePage.java','PagePlace.java'):
             text=(JAVA/'dev/peanuts/ui'/file).read_text()
@@ -27,6 +28,14 @@ class Routes(unittest.TestCase):
             self.assertIn('import dev.peanuts.i18n.L10n;', text)
             self.assertIn('L10n.tr(', text)
             self.assertNotIn('dev.peanuts.i18n.L10n.tr(', text)
+    def test_joined_text_and_game_menu_routing(self):
+        bottom=(JAVA/'dev/peanuts/ui/BottomPanel.java').read_text()
+        self.assertIn('DisplayZh.set(cardPrimary, k.primaryLabel)',bottom)
+        menu=(JAVA/'dev/nxnative/android/InGamePanel.java').read_text()
+        self.assertIn('DisplayZh.source((TextView) v)',menu)
+        self.assertIn('DisplayZh.source((TextView) before)',menu)
+        settings=(JAVA/'dev/nxnative/android/GameSettings.java').read_text()
+        self.assertIn('DisplayZh.source(s.title)',settings)
     def test_companion_remove_and_hud(self):
         self.assertIn('"Remove".contentEquals(DisplayZh.source(b))',(JAVA/'dev/peanuts/CatalogActivity.java').read_text())
         hud=(JAVA/'dev/peanuts/overlay/HudSettings.java').read_text()

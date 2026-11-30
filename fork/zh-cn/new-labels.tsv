@@ -139,3 +139,253 @@ Unsaved progress is lost. The log stays for Share log.	未保存的进度将丢�
 Stop the game?	停止游戏？
 Shader update	着色器更新
 Optional	可选
+Refresh	刷新
+Pick the companion's .dsmod.zip file.	选择副屏伴侣的 .dsmod.zip 文件。
+Reading the file…	正在读取文件……
+Installing from the file…	正在从文件安装……
+Install an older version?	安装旧版本？
+Install older	安装旧版本
+Loading the catalog…	正在加载目录……
+The catalog could not be loaded. Check the connection, then open it again.	无法加载目录，请检查网络连接后重新打开。
+Your games	你的游戏
+For games you have not added yet	尚未添加的游戏
+Nothing to show.	没有可显示的内容。
+Start the game to use it	启动游戏即可使用
+Install failed	安装失败
+The game stopped	游戏已停止
+The game stopped while starting	游戏在启动时停止
+Share log sends what happened, so it can be looked into.	分享日志以便排查问题。
+Next	下一步
+This game's Resolution sets the mode (Game settings).	显示模式由此游戏的分辨率设置决定（游戏设置）。
+Build all	全部构建
+Every game is built and up to date with this app version.	所有游戏均已构建，并与当前应用版本一致。
+Build 1 game?	构建 1 个游戏？
+The build queue is paused	构建队列已暂停
+Up next	接下来
+Waits in the queue	正在队列中等待
+Stop all	全部停止
+Build all…	全部构建……
+Keep Ready, Build needed and Not supported yet apart	分别显示已就绪、需要构建和暂不支持的游戏
+Not now	暂不
+Add a DLC folder	添加 DLC 文件夹
+Dismiss	关闭
+Shader update available. Optional	有可选的着色器更新
+What is in the folder?	文件夹中包含什么？
+Added	已添加
+Add another	再添加一个
+This folder is not there now (an SD card that is out, say). Its games come back when it is.	文件夹目前不可用（例如 SD 卡已拔出）。重新连接后游戏会恢复显示。
+Pick another	重新选择
+How should the in-game menus look?	选择游戏内菜单样式
+Pick how the menus look in a game. The menu's own settings change it later.	选择游戏内菜单的外观，之后也可以在菜单设置中修改。
+For two screens	适用于双屏
+Press a button	按下一个按键
+Press the button on your controller that should open the quick menu in a game. Back cancels.	按下用于打开游戏内快捷菜单的手柄按键。返回键取消。
+Use it anyway	仍然使用
+Build the game first. Its companion is installed next to the build.	请先构建游戏，副屏伴侣将安装在游戏构建目录中。
+No dual-screen companion for this game yet.	此游戏暂无副屏伴侣。
+In the build queue	在构建队列中
+Remove from queue	移出队列
+Delete the old game file first?	先删除旧游戏文件吗？
+The dual-screen companion is deleted from this device. The catalog can install it again.	将从此设备删除副屏伴侣。可从目录重新安装。
+Switch profile	切换用户
+Games you start here play as the user you pick.	从这里启动的游戏将使用所选用户。
+One more	增加
+One less	减少
+Set	设置
+Restart the game to apply	重启游戏后生效
+Save in the game first	请先在游戏内存档
+Restart	重启
+Restart the game?	重启游戏？
+The game stops and starts again with the mods as they are now. Progress since the last save is lost.	游戏将停止并使用当前模组重新启动。上次存档之后的进度将丢失。
+Add	添加
+For another version	适用于其他版本
+They start to work when the game is that version.	仅在游戏为对应版本时生效。
+Cheats or a mod for this game, from this device. Peanuts never downloads any.	从本机添加此游戏的金手指或模组。Peanuts 不会自动下载。
+Add cheats or mods	添加金手指或模组
+or a .charinfo file works too.	也支持 .charinfo 文件。
+Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	下次启动时金手指将从游戏内面板移除，其文件也将从此设备删除。游戏和存档不受影响。
+Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	更新将在手机上重新生成此游戏的着色器，大型游戏可能耗时较长，请保持充电。
+16:9 (as shipped)	16:9（原版）
+Screen shape (the picture fills the window; applies at the next start)	画面比例（画面填满窗口，下次启动时生效）
+Position (this screen)	位置（此屏幕）
+Vibrate on press	按下时震动
+Show the log over the game	在游戏上显示日志
+Show / hide button (top centre)	显示或隐藏按键（顶部中央）
+Reset the controls	重置触屏控制
+Edit the controls layout…	编辑触屏按键布局……
+Whose save	选择存档所属用户
+The save copied	存档已复制
+What's new	更新内容
+Loading picture…	正在加载图片……
+Picture from the release notes	发行说明中的图片
+Open the game menu	打开游戏菜单
+Menu	菜单
+Vibrate on each step	切换时震动
+Menu sounds	菜单音效
+GPU driver (takes effect at the next game start)	GPU 驱动（下次启动游戏时生效）
+Install…	安装……
+Remove picked…	移除所选……
+Install a driver zip (with meta.json)	安装 GPU 驱动 ZIP（含 meta.json）
+The app never deletes a backup.	应用不会删除备份。
+Reading the list of files…	正在读取文件列表……
+The build with mods is not ready	带模组的构建尚未就绪
+Play without mods	不使用模组游玩
+Play without mods?	不使用模组游玩？
+Change driver	更换驱动
+Run again	重新运行
+Download a driver (GitHub releases)	下载驱动（GitHub Releases）
+Every switch starts at Auto: nothing is written and the app decides. A change applies at the next start; a line in env.txt or Extra environment wins.	所有选项默认自动：不写入配置，由应用决定。修改在下次启动时生效；env.txt 或额外环境变量中的配置优先。
+Search a name, a symptom or DM_...	搜索名称、症状或 DM_……
+Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code.	加入 PC 上由 Recompia 托管的世界。输入主机 IPv4 地址；使用互联网或 Tailscale 时还需输入房间代码。
+Host IPv4 address (optional :port)	主机 IPv4 地址（可选 :端口）
+Internet / Tailscale	互联网 / Tailscale
+Use the same Internet setting as the PC host. A room code is required when this is on.	与 PC 主机的互联网设置保持一致。开启时需要房间代码。
+Host room code: XXXX-XXXX-XXXX-XXXX	主机房间代码：XXXX-XXXX-XXXX-XXXX
+Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	保存供下次使用，即使关闭联机也会保留。下次启动游戏时生效。游戏内选择：PC > 联机 > 本地连接 > 访问。
+Join PC host	加入 PC 主机
+Checking for updates…	正在检查更新……
+Allow installs	允许安装应用
+Use the app's save	使用应用内存档
+Pick the folder	选择文件夹
+Folders of which game?	选择要管理文件夹的游戏
+These are kept when the app is updated. Picking a folder never moves, copies or deletes anything without asking.	应用更新时将保留这些设置。选择文件夹不会在未确认时移动、复制或删除任何内容。
+Copy the save?	复制存档？
+Copy and use	复制并使用
+Use it empty	使用空文件夹
+Its cheats leave the in-game panel from the next start. The game's own file stays.	下次启动时金手指将从游戏内面板移除。游戏原文件保留。
+Graphics self-test: waiting for the surface	图形自检：等待渲染界面
+Pack exported	资源包已导出
+What it means	含义
+More details	更多详情
+Cannot start the game	无法启动游戏
+Open the in-game panel	打开游戏内面板
+Remove ticked	移除选中项
+A folder the app looks in for your games: NSP, NSZ, XCI and XCZ files, .nup files and dump folders. Everything inside shows on Home. Open it to remove it from the list; its files stay where they are.	应用将扫描此文件夹中的 NSP、NSZ、XCI、XCZ、.nup 文件及游戏转储文件夹。找到的游戏会在主页显示。打开后可从列表移除该目录，不会删除文件。
+A folder with game updates and DLC as NSP or NSZ files, matched to their games by title ID. Open it to remove it from the list; its files stay where they are.	存放 NSP 或 NSZ 格式的游戏更新及 DLC，按游戏 ID 自动匹配。打开后可从列表移除该目录，不会删除文件。
+Add folder	添加文件夹
+Adds a folder with games, with updates and DLC, or for builds: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	添加游戏、更新与 DLC 或构建目录。选择内容后打开文件夹选择器，支持连续添加本机或 SD 卡上的多个文件夹。
+Draws the picture as a CRT shows it: scanlines, and for the CRT looks an aperture-grille mask and a vignette, curved as well. A game can have its own, and the quick menu changes it live.	模拟 CRT 的扫描线、栅罩、暗角和曲面效果。可为每款游戏单独设置，也可在快捷菜单中实时调整。
+How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	手柄短按打开游戏菜单，长按打开快捷菜单。触屏操作时，从左侧边缘滑入打开游戏菜单，从右侧边缘滑入打开快捷菜单。
+Quick menu button	快捷菜单按键
+A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.	自定义用于直接打开游戏内快捷菜单的按键。Home 键（AYN Thor 上为返回键）仍然可以短按打开游戏菜单、长按打开快捷菜单。
+The quick menu's Cheats and Mods tabs: the game's cheats and mods while it runs, each tab when the game has some. A game's own Mods & Cheats page can hide them for that game.	在快捷菜单中显示游戏的金手指和模组标签页（仅在有相应内容时显示）。可在单个游戏的模组与金手指页面隐藏。
+A game starts and plays without technical details: a peanut and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail.	启动和运行游戏时隐藏技术信息，显示游戏封面和动画而非日志，不在游戏上显示图形处理通知。开启后可单独调整各项，日志仍保留全部细节。
+Part of Smooth Experience: the game's cover and a peanut instead of log lines, until the game shows.	流畅体验的一部分：在游戏画面出现前以封面和动画代替日志。
+Part of Smooth Experience: no notice while a game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	流畅体验的一部分：后台准备图形时不显示提示。首次运行时画面可能暂时缺少部分内容。
+Part of Smooth Experience: no notice when the graphics driver left out parts of the picture.	流畅体验的一部分：图形驱动跳过部分画面时不显示提示。
+Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.	显示测试人员需要的消息（例如未知选项或被忽略的 ADB 命令），以及游戏内菜单中的技术术语。关闭后消息仅写入日志，菜单使用通俗说明。旧版本升级默认开启，新安装默认关闭。
+How the app feels, its in-game panel, and its updates.	应用交互体验、游戏内面板及更新。
+In-game panel	游戏内面板
+Haptics, motion, the in-game panel, updates and Smooth Experience	触觉反馈、动画、游戏内面板、更新及流畅体验
+Advanced, tester settings, adb and Developer view	高级、测试人员设置、ADB 及开发者视图
+Cheats and mods in the quick menu	快捷菜单中的金手指与模组
+Pages made for one game that show on the second screen while you play, like its map or items. Install, update or remove them.	游戏专用的副屏页面，例如地图或物品。可安装、更新或移除。
+On: messages for testers and the in-game menu's tool words show. Tap to turn them off.	开启：显示测试消息和游戏内菜单技术术语。点按关闭。
+Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.	关闭：隐藏测试消息，游戏内菜单使用通俗说明。日志仍保留。点按开启。
+Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system.	在电视上游玩：游戏在电视或显示器上全屏启动。点按切换为跟随系统。
+System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.	系统：电视或显示器显示 Android 输出的内容。点按切换为在电视上启动游戏。
+Android's own screen while you play. Tap for the game's live stats there.	游玩时显示 Android 系统画面。点按切换为游戏实时统计。
+Stats: frame rate, frame times, GPU, CPU, temperature, battery and the game's RAM while you play. A four-finger tap on the game hides or shows it. Tap for the game's cover instead.	统计：游玩时显示帧率、帧时间、GPU、CPU、温度、电池及游戏内存。四指点按游戏画面可隐藏或显示。点按切换为游戏封面。
+The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android.	游玩时在副屏显示游戏封面。四指点按游戏画面可隐藏或显示。点按切换为由 Android 控制。
+Two menus	双菜单
+One menu at the right	右侧单菜单
+The game menu at the left, the settings at the right.	游戏菜单在左侧，设置在右侧。
+Everything in one place over the game.	所有菜单集中显示在游戏画面上。
+The game in full view on top, the menu below.	上屏完整显示游戏，下屏显示菜单。
+Not set: hold Home (on the AYN Thor: Back) for the quick menu	未设置：长按 Home（AYN Thor 为返回键）打开快捷菜单
+Left stick press	左摇杆按下
+Right stick press	右摇杆按下
+D-pad up	十字键上
+D-pad down	十字键下
+D-pad left	十字键左
+D-pad right	十字键右
+D-pad centre	十字键中央
+Home opens the game menu already, and held the quick menu.	Home 键已用于短按打开游戏菜单和长按打开快捷菜单。
+Android keeps that button for itself.	此按键由 Android 系统保留。
+That button sets the volume.	此按键用于调节音量。
+Change the button	更改按键
+Remove it	移除
+A button games leave free, such as an extra button on the back of the controller, is better.	建议使用游戏不占用的按键，例如手柄背部的额外按键。
+Needs a build	需要构建
+Code mods need a build of their own: until it is made, Play waits for it. The normal build is kept as it is.	代码模组需要独立构建，完成后才能游玩；常规构建保持不变。
+Catalog not loaded. Check the connection.	目录未加载，请检查网络连接。
+No dual-screen companion for this game yet	此游戏暂无副屏伴侣
+Dual-screen companion	副屏伴侣
+Install from file	从文件安装
+A .dsmod.zip on this device. No internet needed.	设备上的 .dsmod.zip 文件，无需联网。
+Off: no second screen found, so the companion does not load	关闭：未检测到副屏，不加载副屏伴侣
+A file	文件
+A .zip or a .txt	ZIP 或 TXT 文件
+A folder	文件夹
+This device has no file picker.	此设备没有文件选择器。
+Open the game's Mods & Cheats again to add them.	重新打开游戏的模组与金手指页面进行添加。
+Not added	未添加
+Open the game's Mods & Cheats again to install the mod.	重新打开游戏的模组与金手指页面安装模组。
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	金手指针对特定游戏构建版本，目前版本未知。请先准备游戏，再添加金手指。
+Added already	已添加过
+They use a part of the cheat format Peanuts does not run. They are listed and stay off.	这些金手指使用了 Peanuts 尚不支持的格式部分，将显示在列表中但保持关闭。
+Restore Code is left out	不使用恢复代码
+Peanuts puts the original code back by itself when you turn a cheat off.	关闭金手指时，Peanuts 会自动恢复原始代码。
+Kept with them: they work when the game is that version.	一并保留，待游戏版本匹配时生效。
+No mods in this zip	此 ZIP 中没有模组
+Mods go in the same way: a zip with romfs or exefs folders.	同样可添加模组：使用包含 romfs 或 exefs 文件夹的 ZIP。
+Add cheats	添加金手指
+These cheats are for another version	这些金手指适用于其他版本
+Cheats only work on the exact build they were made for.	金手指仅适用于对应的精确构建版本。
+Keep them anyway	仍然保留
+These cheats are for another game	这些金手指适用于其他游戏
+These cheats do not name their version	这些金手指未注明版本
+A cheat file has to say which build of the game it was made for. Nothing was added.	金手指文件必须注明对应的游戏构建版本。本次未添加任何内容。
+No cheats in it	未找到金手指
+Build the game first: cheats are made for one build of it	请先构建游戏：金手指针对特定构建版本
+Add cheats or mods from this device	从本机添加金手指或模组
+Cheats and mods from this device	本机的金手指及模组
+Show in the game	在游戏内显示
+The Cheats and Mods tabs in the quick menu	快捷菜单的金手指和模组标签页
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	金手指针对特定游戏构建版本，目前版本未知。请先准备游戏，再添加金手指。
+Comes with the app	应用自带
+No cheats yet	暂无金手指
+A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.	金手指可在运行时立即切换，并保留至下次启动。游戏存档时会保存金手指修改过的数值。
+From a mod	来自模组
+Restore Code is left out: Peanuts puts the original code back by itself.	不使用恢复代码：Peanuts 会自动恢复原始代码。
+Off: its cheats are not in the game. Tap to turn it on.	关闭：金手指未在游戏中启用。点按开启。
+From your zip	来自你的 ZIP
+From your folder	来自你的文件夹
+Added earlier	此前已添加
+From your file	来自你的文件
+All cheats are off.	所有金手指均已关闭。
+The Cheats and Mods tabs of the quick menu, for this game. Off hides them; the cheats you turned on still run.	控制此游戏快捷菜单的金手指及模组标签页。关闭后隐藏标签页，已开启的金手指仍会运行。
+Works at once	立即生效
+All off	全部关闭
+No cheats for this game: add them on the game's page, Mods & Cheats.	此游戏暂无金手指，请在游戏页面的模组与金手指中添加。
+A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.	选项立即生效，且保留至下次启动。游戏存档时会保存金手指修改过的数值。
+Left and right change the number, A types one.	左右键调整数值，A 键输入数值。
+Reset to default	恢复默认
+Fit (keep aspect)	适应屏幕（保持比例）
+Stretch to screen	拉伸至屏幕
+This screen shows up to 60 fps.	此屏幕最高显示 60 FPS。
+Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.	手机过热时限制为 30 FPS，冷却后 30 秒恢复所选帧率。
+30 fps cap	30 FPS 上限
+Experimental for this game. Changing the frame rate may change game speed or cause bugs.	此游戏的实验功能。更改帧率可能改变游戏速度或导致错误。
+60 fps plays the game with its speed fixed for 60 fps. Your pick applies at the next start.	60 FPS 模式下游戏速度按 60 FPS 固定。下次启动时生效。
+60 fps is not in this game's build, so the game started at its own frame rate. Build the game again to add it.	当前游戏构建不含 60 FPS 模式，已按原帧率启动。重新构建游戏以添加此模式。
+Curved CRT (as CRT, with a curved screen)	曲面 CRT（CRT 效果及曲面屏幕）
+Quick menu button: %s	快捷菜单按键：%s
+%s is a button games use	%s 是游戏正在使用的按键
+%s Press another button, or Back to cancel.	%s 请按其他按键或按返回键取消。
+%s now opens the quick menu in a game	%s 现在用于打开游戏内快捷菜单
+GPU timing · %s	GPU 计时 · %s
+Resolution · %s	分辨率 · %s
+3D scene · %s	3D 场景 · %s
+Game language · %s	游戏语言 · %s
+Display · %s	显示 · %s
+Frame rate cap · %s	帧率上限 · %s
+Extra environment · %s	额外环境变量 · %s
+CRT filter · %s	CRT 滤镜 · %s
+Aspect ratio · %s	画面比例 · %s
+Build %d games?	构建 %d 个游戏？
+Restart the game to apply %s.	重启游戏以应用%s。
+This game moves in whole frames: %s fps runs at %s fps, at full game speed.	此游戏按完整帧推进：%s FPS 将以 %s FPS 运行，保持正常游戏速度。
+While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. 	此按键用于快捷菜单后，游戏将无法接收到此按键，原有功能将失效。
+Add your keys first in Settings › Console, then build.	请先在设置 › 主机中添加密钥，再进行构建。
+Add your firmware first in Settings › Console, then build.	请先在设置 › 主机中添加固件，再进行构建。

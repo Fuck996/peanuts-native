@@ -56,6 +56,8 @@ public final class CatalogSmoke {
         try {
             Locale.setDefault(Locale.forLanguageTag("zh-Hans-CN"));
             if (!"设置".equals(L10n.tr("Settings"))) throw new AssertionError("Simplified Chinese");
+            if (!"快捷菜单按键".equals(L10n.tr("Quick menu button"))) throw new AssertionError("New settings labels");
+            if (!"构建 3 个游戏？".equals(L10n.format("Build %d games?", 3))) throw new AssertionError("Dynamic UI template");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
             CharSequence[] display = L10n.items(original);

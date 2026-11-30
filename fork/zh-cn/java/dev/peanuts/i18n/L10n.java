@@ -88,6 +88,11 @@ public final class L10n {
         return Catalog.TEXT.getOrDefault(s, s);
     }
 
+    /** Format translated UI templates without altering the supplied data. */
+    public static String format(String template, Object... args) {
+        return String.format(Locale.getDefault(), tr(template), args);
+    }
+
     /** Keep styled text and its existing spans intact. */
     public static CharSequence tr(CharSequence s) { return s instanceof String ? tr((String) s) : s; }
 
