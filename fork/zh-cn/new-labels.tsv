@@ -115,3 +115,27 @@ Keeps the game's busiest threads off the small cores. Faster, and a little warme
 When you come back to the game from another app, it waits paused until a tap.	从其他应用返回游戏时保持暂停，直到点击屏幕。
 Every switch the app's host has for this game, by area, with a search. Each starts at Auto.	按分类显示此游戏的全部高级选项，支持搜索，默认自动。
 Lines for the game's environment, for testers.	游戏环境变量设置，用于测试。
+Smooth Experience	简洁游戏体验
+Start screen	启动画面
+Preparing graphics notice	图形准备提示
+Graphics driver notice	图形驱动提示
+Developer view	开发者视图
+Game folder	游戏文件夹
+Update and DLC folder	更新与 DLC 文件夹
+Build folder	构建文件夹
+Sort	排序
+Last played	最近游玩
+Name A–Z	名称 A–Z
+Recently added	最近添加
+Play time	游玩时长
+Most recent first	最近优先
+Newest in the library first	最新添加优先
+Most hours first	游玩时间最长优先
+Menu settings	菜单设置
+Keep playing	继续游戏
+Stop	停止
+Just started	刚开始
+Unsaved progress is lost. The log stays for Share log.	未保存的进度将丢失，日志仍可分享。
+Stop the game?	停止游戏？
+Shader update	着色器更新
+Optional	可选

@@ -100,6 +100,15 @@ def apply():
             t=pattern.sub(lambda m: m[1]+L+'.tr('+m[2]+')' if m[2] in mapping else m[0], t)
         t=array.sub(lambda m:m[1]+L+'.items('+m[2]+')',t)
         # Explicit dynamic dialog labels and buttons in shared builder are safe since callbacks use indices.
+        if p.name in ('GameMenu.java', 'GameRows.java', 'Rail.java') and 'dev/peanuts/ingame' in p.as_posix():
+            for old, new in [
+                ('t.setText(s);', f'{D}.set(t, s);'),
+                ('t.setText(it.title);', f'{D}.set(t, it.title);'),
+                ('t.setText(it.title());', f'{D}.set(t, it.title());'),
+                ('t.setText(label);', f'{D}.set(t, label);'),
+                ('title.setText(titleOf(tab >= 0 && tab < names.length ? names[tab] : ""));', f'{D}.set(title, titleOf(tab >= 0 && tab < names.length ? names[tab] : ""));'),
+            ]:
+                t=t.replace(old,new)
         if p.name=='PadFocus.java':
             t=t.replace('super.setPositiveButton(text,',f'super.setPositiveButton({L}.tr(text),')
         if p.name=='CatalogActivity.java':
