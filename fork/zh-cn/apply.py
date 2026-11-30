@@ -65,6 +65,9 @@ def apply():
             t=t.replace(f'{name}.setText(s);', f'{D}.set({name}, s);')
         t=t.replace('badge.setText(s == null ? "" : s);', f'{D}.set(badge, s == null ? "" : s);')
         t=t.replace('.setTitle(title)', f'.setTitle({L}.tr(title))').replace('.setMessage(message)', f'.setMessage({D}.display(message))').replace('.setPositiveButton(yes,', f'.setPositiveButton({L}.tr(yes),')
+        if p.name == 'PUi.java':
+            # Action is a LinearLayout; its label is already translated by the shared hook.
+            t=t.replace('setContentDescription(s);', f'setContentDescription({D}.display(s));')
         p.write_text(t); changed.add(p)
 
     # Keep row titles, groups, icon selection, and control checks on source keys.
@@ -126,7 +129,7 @@ def apply():
             ]:
                 t=t.replace(old,new)
         if p.name == 'BottomPanel.java':
-            for name, val in [('cardPrimary','k.primaryLabel'), ('cardSecond','k.secondLabel'), ('t','s'), ('t','has ? s : ""')]:
+            for name, val in [('t','s'), ('t','has ? s : ""')]:
                 t=t.replace(name+'.setText('+val+');',D+'.set('+name+', '+val+');')
         if p.name == 'Library.java':
             t=t.replace('rb.setText(LibrarySort.HINTS[i] == null ? LibrarySort.LABELS[i] : PUi.joined(LibrarySort.LABELS[i], LibrarySort.HINTS[i]));',

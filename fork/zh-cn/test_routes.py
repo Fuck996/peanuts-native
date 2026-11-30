@@ -30,7 +30,12 @@ class Routes(unittest.TestCase):
             self.assertNotIn('dev.peanuts.i18n.L10n.tr(', text)
     def test_joined_text_and_game_menu_routing(self):
         bottom=(JAVA/'dev/peanuts/ui/BottomPanel.java').read_text()
-        self.assertIn('DisplayZh.set(cardPrimary, k.primaryLabel)',bottom)
+        self.assertIn('cardPrimary.setText(k.primaryLabel)',bottom)
+        self.assertIn('cardSecond.setText(k.secondLabel)',bottom)
+        pui=(JAVA/'dev/peanuts/ui/PUi.java').read_text()
+        self.assertIn('public void setText(CharSequence s) { DisplayZh.set(label, s); setContentDescription(DisplayZh.display(s)); }',pui)
+        self.assertNotIn('DisplayZh.set(cardPrimary,',bottom)
+        self.assertNotIn('DisplayZh.set(cardSecond,',bottom)
         menu=(JAVA/'dev/nxnative/android/InGamePanel.java').read_text()
         self.assertIn('DisplayZh.source((TextView) v)',menu)
         self.assertIn('DisplayZh.source((TextView) before)',menu)
