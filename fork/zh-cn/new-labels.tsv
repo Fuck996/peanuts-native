@@ -204,7 +204,7 @@ Cheats or a mod for this game, from this device. Peanuts never downloads any.	�
 Add cheats or mods	添加金手指或模组
 or a .charinfo file works too.	也支持 .charinfo 文件。
 Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	下次启动时金手指将从游戏内面板移除，其文件也将从此设备删除。游戏和存档不受影响。
-Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	更新将在手机上重新生成此游戏的着色器，大型游戏可能耗时较长，请保持充电。
+Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	更新会在设备上重新生成本游戏的着色器。大型游戏可能耗时较长，请保持充电。
 16:9 (as shipped)	16:9（原版）
 Screen shape (the picture fills the window; applies at the next start)	画面比例（画面填满窗口，下次启动时生效）
 Position (this screen)	位置（此屏幕）
@@ -389,3 +389,31 @@ This game moves in whole frames: %s fps runs at %s fps, at full game speed.	此�
 While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. 	此按键用于快捷菜单后，游戏将无法接收到此按键，原有功能将失效。
 Add your keys first in Settings › Console, then build.	请先在设置 › 主机中添加密钥，再进行构建。
 Add your firmware first in Settings › Console, then build.	请先在设置 › 主机中添加固件，再进行构建。
+GAME OWNED	由游戏决定
+GAME	游戏决定
+CONSOLE MODE	主机模式
+FRAME RATE CAP	帧率上限
+LIVE	运行中
+30 FPS (HOT)	30 FPS（过热）
+COOL	温度正常
+WARM	温度偏高
+THROTTLING	温控降频
+GPU-BOUND	GPU 瓶颈
+Optional: the game plays as it does now. This version of %s makes shaders with an updated translator.	可选更新：不更新也可以正常游玩。此版本的 %s 使用新版着色器转换器。
+, an untested game version	，未经测试的游戏版本
+about %d-%d minutes	约 %d–%d 分钟
+about 20 to 35 minutes	约 20 至 35 分钟
+Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.	将在后台为本设备生成 %,d 个新着色器，耗时%s。其余 %,d 个将保留。
+Making the game's shaders for this phone, %s, in the background.	将在后台为本设备生成游戏着色器，耗时%s。
+Converting the game's code takes a few minutes.	转换游戏代码需要几分钟。
+Converting the game's code takes a few minutes. Then the app makes its shaders for this phone, %s, in the background.	转换游戏代码需要几分钟，随后在后台为本设备生成着色器，耗时%s。
+Converting the game's code takes a few minutes, in the background. The shaders are up to date.	将在后台转换游戏代码，耗时几分钟。着色器已是最新版本。
+The shaders are up to date: nothing to make.	着色器已是最新版本，无需重新生成。
+Update the build?	要更新构建吗？
+Make the shaders?	要生成着色器吗？
+Pick another pack folder	选择其他游戏包文件夹
+Ready · shader update paused	就绪 ｜ 着色器更新已暂停
+about %d min left	剩余约 %d 分钟
+about %d h %02d min left	剩余约 %d 小时 %02d 分钟
+under a minute left	剩余不到一分钟
+This game's shaders were made before versioned shader updates, so this app version cannot update them in part. You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.	当前游戏着色器生成于版本化更新机制之前，本版本无法增量更新。仍可继续游玩，但建议使用“准备着色器”完整更新一次；之后的着色器修复将通过小型增量更新提供。

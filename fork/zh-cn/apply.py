@@ -208,6 +208,91 @@ def apply():
             t = re.sub(r'(?m)^(package [\w.]+;)', lambda m: m[1] + '\n\n' + '\n'.join(imports), t, count=1)
         if t!=orig:
             p.write_text(t); changed.add(p)
+    # Dynamic labels must be formatted before the display adapter sees them.
+    def hook(rel, pairs):
+        p = ROOT / rel
+        t = p.read_text()
+        for old, new in pairs:
+            t = replace_exact(t, old, new, p)
+        for fqcn in (D, L):
+            if fqcn + '.' in t:
+                short = fqcn.rsplit('.', 1)[1]
+                t = t.replace(fqcn + '.', short + '.')
+                if 'import ' + fqcn + ';' not in t:
+                    t = re.sub(r'(?m)^(package [\w.]+;)', lambda m: m[1] + '\nimport ' + fqcn + ';', t, count=1)
+        p.write_text(t); changed.add(p)
+
+    base = 'android/app/src/main/java/'
+    hook(base+'dev/nxnative/android/Ui.java', [
+        ('t.setText("●  " + s)', 't.setText("●  " + '+D+'.display(s))'),
+        ('new android.text.SpannableString("●  " + s)', 'new android.text.SpannableString("●  " + '+D+'.display(s))'),
+        ('text(a, "!  " + s,', 'text(a, "!  " + '+D+'.display(s),'),
+    ])
+    hook(base+'dev/peanuts/ui/PUi.java', [
+        ('t.setText(TextUtils.concat("●  ", s))', 't.setText(TextUtils.concat("●  ", '+D+'.display(s)))'),
+        ('text(a, "!  " + s,', 'text(a, "!  " + '+D+'.display(s),'),
+    ])
+    hook(base+'dev/peanuts/ui/Library.java', [
+        ('"All " + all', L+'.format("All %d", all)'),
+        ('"Ready " + ready', L+'.format("Ready %d", ready)'),
+        ('"Build needed " + toBuild', L+'.format("Build needed %d", toBuild)'),
+        ('new SpannableString("Building " + building)', 'new SpannableString('+L+'.format("Building %d", building))'),
+        ('R.color.bn_banana)), 9, s.length()', 'R.color.bn_banana)), s.toString().lastIndexOf(" ") + 1, s.length()'),
+    ])
+    hook(base+'dev/peanuts/ui/PrepareCover.java', [
+        ('"For the graphics driver " + driver', L+'.format("For the graphics driver %s", driver)'),
+        ('count.setText(PUi.joined("Preparing shaders", String.format(Locale.US, "%,d of %,d", done, total), (int) (100L * done / total) + "%"))',
+         D+'.set(count, PUi.joined("Preparing shaders", '+L+'.format("%,d of %,d", done, total), (int) (100L * done / total) + "%"))'),
+    ])
+    hook(base+'dev/peanuts/ui/StartView.java', [('status.setText(s)', D+'.set(status, s)')])
+    hook(base+'dev/peanuts/ui/StatsView.java', [
+        ('modeText.setText((mode == 1 ? "DOCKED" : mode == 0 ? "HANDHELD" : "LIVE") +', 'modeText.setText('+L+'.tr(mode == 1 ? "DOCKED" : mode == 0 ? "HANDHELD" : "LIVE") +'),
+        ('modeText.setText((m == 0 ? "DOCKED" : "HANDHELD") +', 'modeText.setText('+L+'.tr(m == 0 ? "DOCKED" : "HANDHELD") +'),
+        ('return "30 FPS (HOT)";', 'return '+L+'.tr("30 FPS (HOT)");'),
+        ('return a;\n        String b = h.capLabel', 'return '+L+'.tr(a);\n        String b = h.capLabel'),
+        ('return a + " \\u2192 " + b;', 'return '+L+'.tr(a) + " \\u2192 " + '+L+'.tr(b);'),
+        ('thrText.setText(now == GameStats.COOL ? "COOL" : now == GameStats.WARM ? "WARM" : now == GameStats.THROTTLING ? "THROTTLING" : "GPU-BOUND")', D+'.set(thrText, now == GameStats.COOL ? "COOL" : now == GameStats.WARM ? "WARM" : now == GameStats.THROTTLING ? "THROTTLING" : "GPU-BOUND")'),
+    ])
+    hook(base+'dev/nxnative/android/GameSettings.java', [
+        ('"Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " makes shaders with an updated translator. "',
+         L+'.format("Optional: the game plays as it does now. This version of %s makes shaders with an updated translator.", a.getString(R.string.app_name)) + " "'),
+        ('+ "Updating makes this game\'s shaders again on the phone, which can take a long time for a big game: keep the phone charging."',
+         '+ '+L+'.tr("Updating makes this game\'s shaders again on the phone, which can take a long time for a big game: keep the phone charging.")'),
+    ])
+    hook(base+'dev/nxnative/android/MainActivity.java', [
+        ('ShaderLibs.LEGACY_WARNING', L+'.tr(ShaderLibs.LEGACY_WARNING)'),
+    ])
+    hook('android/app/src/ondevice/java/dev/nxnative/android/Job.java', [
+        ('return "under a minute left";', 'return '+L+'.tr("under a minute left");'),
+        ('"about " + m + " min left"', L+'.format("about %d min left", m)'),
+        ('String.format(Locale.getDefault(), "about %d h %02d min left",', L+'.format("about %d h %02d min left",'),
+    ])
+    hook(base+'dev/nxnative/android/ShaderLibs.java', [
+        ('String.format(Locale.ROOT, "about %d-%d minutes",', L+'.format("about %d-%d minutes",'),
+        ('(paused ? "Ready · shader update paused" : "Ready · updating shaders") + count', L+'.tr(paused ? "Ready · shader update paused" : "Ready · updating shaders") + count'),
+
+    ])
+    hook('android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java', [
+        ('String.format(Locale.getDefault(), "Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",',
+         L+'.format("Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",'),
+        ('"Making the game\'s shaders for this phone, " + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "about 20 to 35 minutes") + ", in the background."',
+         L+'.format("Making the game\'s shaders for this phone, %s, in the background.", p != null ? ShaderLibs.minutesText(p.shaderTotal) : '+L+'.tr("about 20 to 35 minutes"))'),
+        ('"Converting the game\'s code takes a few minutes. " + shadersText(pd, r.titleId)', L+'.tr("Converting the game\'s code takes a few minutes.") + " " + shadersText(pd, r.titleId)'),
+        ('"Converting the game\'s code takes a few minutes. Then the app makes its shaders for this phone, " + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + ", in the background."',
+         L+'.format("Converting the game\'s code takes a few minutes. Then the app makes its shaders for this phone, %s, in the background.", ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal))'),
+        ('code ? "Prepare again" : "Prepare", (d, w)', L+'.tr(code ? "Prepare again" : "Prepare"), (d, w)'),
+        ('setNeutralButton("Pick another pack folder",', 'setNeutralButton('+L+'.tr("Pick another pack folder"),'),
+
+        ('"Prepare " + prof.name + "?"', L+'.format("Prepare %s?", '+L+'.tr(prof.name))'),
+        ('String text = String.format(Locale.getDefault(), "%s, %d DLC.', 'String text = '+L+'.format("%s, %d DLC.'),
+        ('(!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "Base game" : "With an update") + (r.untested ? ", an untested game version" : "")',
+         L+'.tr(!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "Base game" : "With an update") + (r.untested ? '+L+'.tr(", an untested game version") : "")'),
+        ('ShaderLibs.jobMinutesText(prof.shaderTotal), r.free', L+'.tr(ShaderLibs.jobMinutesText(prof.shaderTotal)), r.free'),
+        ('setPositiveButton("Prepare",', 'setPositiveButton('+L+'.tr("Prepare"),'),
+        ('setNegativeButton("Cancel",', 'setNegativeButton('+L+'.tr("Cancel"),'),
+        ('go.setText(running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume")',
+         D+'.set(go, running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume")'),
+    ])
     print(f'Materialized {len(mapping)} label mappings and {len(changed)} generated UI source files.')
 
 if __name__ == '__main__':

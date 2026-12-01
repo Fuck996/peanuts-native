@@ -58,6 +58,11 @@ public final class CatalogSmoke {
             if (!"设置".equals(L10n.tr("Settings"))) throw new AssertionError("Simplified Chinese");
             if (!"快捷菜单按键".equals(L10n.tr("Quick menu button"))) throw new AssertionError("New settings labels");
             if (!"构建 3 个游戏？".equals(L10n.format("Build %d games?", 3))) throw new AssertionError("Dynamic UI template");
+            if (!"全部 4".equals(L10n.format("All %d", 4))) throw new AssertionError("Filter count");
+            if (!"正在构建 2".equals(L10n.format("Building %d", 2))) throw new AssertionError("Building count");
+            if (!"就绪 3".equals(L10n.format("Ready %d", 3))) throw new AssertionError("Ready count");
+            if (!"由游戏决定".equals(L10n.tr("GAME OWNED"))) throw new AssertionError("Runtime frame cap");
+            if (!"约 2–5 分钟".equals(L10n.format("about %d-%d minutes", 2, 5))) throw new AssertionError("Prepare estimate");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
             CharSequence[] display = L10n.items(original);

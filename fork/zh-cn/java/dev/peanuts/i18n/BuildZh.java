@@ -12,6 +12,7 @@ public final class BuildZh {
     }
 
     public static void addTo(Map<String, String> m) {
+        m.put("%s, %d DLC.\n\nThe app builds the game from your game files. Converting the game\'s code takes a few minutes, then it makes %,d shaders for this phone, %s in the background, best on the charger. You can tap Pause at any time.\n\nNeeds about 1.5 GB of free space, %.1f GB free now.", "%s，含 %d 个 DLC。\n\n应用将从游戏文件构建游戏。转换游戏代码需要几分钟，然后为本设备生成 %,d 个着色器，后台约需 %s，建议接上充电器。可随时暂停。\n\n需要约 1.5 GB 剩余空间，当前可用 %.1f GB。");
         m.put("\n\nIt goes on from where it stopped.", "\n\n会从中断处继续。");
         m.put("\nIf the phone is not hot, tap Go on anyway.", "\n如果设备并不烫，可以点按「仍然继续」。");
         m.put(" (untested version: Try anyway)", "（未经测试的版本：仍要尝试）");
