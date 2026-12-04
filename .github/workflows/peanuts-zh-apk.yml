@@ -69,6 +69,8 @@ jobs:
           python fork/zh-cn/test_catalog.py
           python fork/zh-cn/test_routes.py
           python fork/san14pk/apply.py
+          python fork/fixes/finished-build-card.py
+          python fork/fixes/test_finished_build_card.py
           mapfile -t game_ids < <(grep -E '^[0-9A-F]{16}$' peanuts/release-titles.txt)
           (( ${#game_ids[@]} > 0 ))
           sh peanuts/scripts/check-profiles.sh "${game_ids[@]}"
