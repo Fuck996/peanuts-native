@@ -417,3 +417,420 @@ about %d min left	剩余约 %d 分钟
 about %d h %02d min left	剩余约 %d 小时 %02d 分钟
 under a minute left	剩余不到一分钟
 This game's shaders were made before versioned shader updates, so this app version cannot update them in part. You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.	当前游戏着色器生成于版本化更新机制之前，本版本无法增量更新。仍可继续游玩，但建议使用“准备着色器”完整更新一次；之后的着色器修复将通过小型增量更新提供。
+Docked	底座模式
+Handheld	掌机模式
+Live	运行中
+Cool	正常
+Warm	温热
+Throttling	降频中
+GPU-bound	GPU 瓶颈
+30 FPS (hot)	30 FPS（过热）
+Game owned	由游戏决定
+Game	游戏
+All set	全部就绪
+Allow access	允许访问
+Allow file access first	请先允许文件访问
+File access	文件访问
+File access allowed	已允许文件访问
+Set up	初始化设置
+Setting up Peanuts Native	正在设置 Peanuts Native
+Welcome	欢迎
+Your games are set up	游戏设置完成
+Your games show on Home now. Anything here can be changed later in Settings.	游戏现已显示在主页，所有设置均可稍后在设置中修改。
+Where are your games?	游戏存放在哪里？
+Add a folder	添加文件夹
+Add a file…	添加文件…
+Add another update and DLC folder	添加其他更新和 DLC 文件夹
+Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay.	添加手机或 SD 卡中存放游戏的所有文件夹。点按文件夹标签可移除，文件本身不会被删除。
+Add a game folder first in Settings › Library	请先在设置 › 游戏库中添加游戏文件夹
+Your game files and saves do not change.	游戏文件和存档不会更改。
+Finish up	完成设置
+Finishing up	正在完成
+Four steps, about a minute. Everything can be changed later in Settings.	四个步骤，约需一分钟。之后可在设置中修改。
+Use Download	使用下载目录
+Use the Games folder	使用 Games 文件夹
+The Games folder could not be made. Add a folder instead.	无法创建 Games 文件夹，请添加其他文件夹。
+The folder is not there. Pick it again, or another one.	文件夹不存在，请重新选择或选择其他文件夹。
+Game folders	游戏文件夹
+Updates and DLC	更新和 DLC
+Updates and DLC in a folder of their own? Add it too	更新和 DLC 单独存放？也请添加该文件夹
+Game files ready	游戏文件已就绪
+Game files ready (direct)	游戏文件已就绪（直接读取）
+Game files imported	游戏文件已导入
+Game files imported earlier	此前已导入游戏文件
+A build is running	正在构建游戏
+A game is running	游戏正在运行
+Build all that need it	构建所有待构建游戏
+Build needed 0	待构建 0
+Build first	优先构建
+Build next	下一个构建
+Build next, move or remove	下一项、移动或移除
+Build kit	构建工具包
+Build kits	构建工具包
+Build kit checked. Builds of this game use it.	构建工具包已验证，此游戏构建时将使用该工具包。
+Download build kits	下载构建工具包
+Downloading build kits	正在下载构建工具包
+Allow build kit downloads	允许下载构建工具包
+Download build kits is off, so nothing is downloaded.	构建工具包下载已关闭，未下载任何内容。
+Use a kit file	使用工具包文件
+Use a kit file…	使用工具包文件…
+What helps	解决办法
+Build log and title ID	构建日志和游戏 ID
+Builds, history	构建历史
+Builds, now	当前构建
+History	历史记录
+Add to queue	加入队列
+Remove from the queue?	从队列移除？
+Stop the build queue?	停止构建队列？
+Wait for the build	等待构建完成
+Wait for Wi-Fi	等待 Wi-Fi
+Waiting for the charger	等待充电
+Waiting for the night	等待夜间
+Waiting: a game is running	等待：游戏正在运行
+Waiting: the battery is low	等待：电量不足
+Waiting: the phone is hot	等待：设备过热
+Waiting for another game's build to finish	等待其他游戏构建完成
+Stopped by you	已手动停止
+Stopped by you. What it made so far is kept.	已手动停止，保留目前的构建成果。
+Stopped: a game file is damaged	已停止：游戏文件损坏
+Stopped: a game file is gone	已停止：游戏文件丢失
+Stopped: it made no progress	已停止：构建无进展
+Stopped: its shaders need the DLC	已停止：着色器需要 DLC
+Stopped: not enough space	已停止：存储空间不足
+Stopped: the game files cannot be used	已停止：无法使用游戏文件
+Stopped: untested game version	已停止：未经测试的游戏版本
+Stopping.	正在停止。
+The build stopped. Builds says why and what helps.	构建已停止，可在构建页面查看原因和解决办法。
+The build stopped. Resume in Builds goes on from there.	构建已停止，可在构建页面继续。
+The phone ran out of memory while finding the shaders. Close other apps, then tap Retry.	查找着色器时设备内存不足。请关闭其他应用后重试。
+Beta updates	测试版更新
+Beta	测试版
+App update	应用更新
+Checking for updates	正在检查更新
+Check again	重新检查
+Check now	立即检查
+Check for updates again, or open the release page.	重新检查更新，或打开发行页面。
+Download now	立即下载
+Download again	重新下载
+Download stopped	下载已停止
+Downloaded and checked	已下载并验证
+Delete download	删除下载文件
+Download and install 	下载并安装 
+The download is kept. Try again.	下载文件已保留，请重试。
+The download is damaged	下载文件已损坏
+The download could not be saved	无法保存下载文件
+The download is checked once more.	正在再次验证下载文件。
+The download goes on where it stopped when you are online again.	恢复网络连接后将继续下载。
+GitHub did not answer	GitHub 未响应
+GitHub has a problem	GitHub 出现问题
+GitHub is busy	GitHub 繁忙
+GitHub limits downloads from this network	GitHub 限制此网络的下载
+There is no internet now	当前没有网络连接
+You have the newest version	当前已是最新版本
+This is not newer	此版本并非更新版本
+This release cannot be checked	无法验证此发行版
+This release is too big	此发行版过大
+This version is not there any more	此版本已不可用
+This is not Peanuts Native	该文件不是 Peanuts Native
+Installing is not allowed yet	尚未允许安装
+Install unknown apps	安装未知应用
+Signed by someone else	签名不一致
+Android blocked the installation	Android 阻止了安装
+Android does not read the APK	Android 无法读取 APK
+Android did not finish in time	Android 未及时完成安装
+Android needs more space to install the update. The download is kept. Free up space, then go on.	存储空间不足，无法安装更新。下载文件已保留，请清理空间后继续。
+Android does not install an older version over a newer one. Your app stays as it is.	Android 不允许降级覆盖安装，当前应用保持不变。
+Confirm the installation there. Nothing is installed without your yes.	请在系统界面确认安装，未经确认不会安装任何内容。
+Your app, games and saves are as they were. Do not uninstall the app to get around this: that can delete them. Report it on the release page.	应用、游戏和存档保持不变。不要通过卸载来绕过此问题，否则可能删除它们。请在发行页面反馈。
+Dot matrix (a handheld LCD's dots)	点阵（掌机液晶像素）
+CRT filter on the bottom screen	下屏 CRT 滤镜
+CRT (scanlines, mask, vignette)	CRT（扫描线、遮罩、暗角）
+Scanlines	扫描线
+Also on the bottom screen	同时应用于下屏
+Also on the bottom screen (the companion)	同时应用于下屏（辅助界面）
+Bottom Screen Stats	下屏性能信息
+Bottom center	下方居中
+Top center	上方居中
+Centre	居中
+Both screens, the companion, a TV, rotation, keeping the screen on	双屏、辅助界面、电视、旋转及保持屏幕常亮
+Arrange screens	排列屏幕
+Swap	交换
+Companion on a TV	电视显示辅助界面
+Companion beside the game	辅助界面显示在游戏旁
+TV connected	电视已连接
+TV: the companion	电视：辅助界面
+TV: the game	电视：游戏
+TV: what Android sends it	电视：Android 输出内容
+Screen	屏幕
+Two screens	双屏
+Fit this game	适应此游戏
+Fits this game	适配此游戏
+This game has no Fill. Display offers Fit and Stretch.	此游戏不支持填充模式，可选择适应或拉伸。
+Sounds	音效
+Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.	应用及游戏内菜单操作、选项和开始游戏时播放轻柔音效。系统触摸音关闭或设备静音时不播放。
+Theme	主题
+Accent	强调色
+Dark	深色
+Charcoal	炭黑
+Graphite	石墨灰
+Rose	玫瑰色
+Teal	青绿色
+Sage	鼠尾草绿
+Sand	沙色
+Bronze	青铜色
+Slate	石板灰
+Frost	霜白
+Forest	森林
+Winter	冬日
+Aurora	极光
+Iridescent	虹彩
+Contours	等高线
+Brick	砖红
+Home view	主页视图
+Grid	网格
+Row	列表
+Compact	紧凑
+Carousel	轮播
+Covers	封面
+View	视图
+Dim the background	调暗背景
+Your picture	你的图片
+Choose a picture…	选择图片…
+Choose another picture	选择其他图片
+Import a theme from a file	从文件导入主题
+Export Custom to a file	导出自定义主题
+Fewer settings	精简设置
+For all games	适用于所有游戏
+For my games	适用于我的游戏
+Error	错误
+Did not load	加载失败
+Still loading	仍在加载
+Wait a moment	请稍候
+Restart the device if this comes again.	若再次出现，请重启设备。
+Step %d of %d	第 %d / %d 步
+Step 1	第 1 步
+Step 2	第 2 步
+Step 3	第 3 步
+Step 4	第 4 步
+Today	今天
+Yesterday	昨天
+Title ID	游戏 ID
+All amiibo	全部 amiibo
+Import amiibo	导入 amiibo
+Choose an amiibo	选择 amiibo
+Search all amiibo	搜索所有 amiibo
+Your own amiibo, from this device. Peanuts reads which amiibo each file is; it needs no keys and never downloads any.	从本设备导入自己的 amiibo，应用可识别各文件对应的 amiibo，不需要密钥，也不会下载。
+Room code	房间代码
+Room code or address	房间代码或地址
+Rooms nearby	附近房间
+Rooms on this Wi-Fi	此 Wi-Fi 上的房间
+Host a room	创建房间
+Hosting a room	正在创建房间
+Room not open yet	房间尚未开启
+Room reached	已连接房间
+Start game and join	启动游戏并加入
+Different mods	模组不一致
+Same mods	模组一致
+Same game	游戏一致
+Same version	版本一致
+You left the room.	你已离开房间。
+The host closed the room.	房主已关闭房间。
+The room is full (8 players).	房间已满（8 人）。
+The connection to the room ended.	房间连接已断开。
+Host needs to update Peanuts	房主需要更新 Peanuts Native
+Update Peanuts on this device, then join.	请先更新本设备上的 Peanuts Native，再加入房间。
+The game checks the version and the mods when you join.	加入时游戏会检查版本和模组。
+Wireless Play	无线联机
+Newer version	较新版本
+A .zip file	ZIP 文件
+A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.	用于 Cocoon 等前端的文件夹。每个可玩的游戏都会生成一个同名启动文件。应用会保持文件更新，只修改自己的文件。点按可关闭。
+A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. Ready ahead, a build starts at once and works without internet.	游戏构建工具包包含着色器列表及修复内容。应用从 GitHub 发行版下载并保留它。提前准备后即可立即离线构建。
+A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended.	可在游戏页面构建，也可使用全部构建依次构建所有待构建游戏。历史记录显示已结束的构建。
+A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.	模组工具包可针对你的游戏版本转换完整模组，例如 CTGP Deluxe。应用自带工具包，开启下载后会在 GitHub 发行版查找新版，已安装模组仅在游戏的模组与金手指页面更新后发生变化。
+A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.	仅在设备充电时开始新构建。拔下电源后当前构建会继续，下一个构建等待充电。
+A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.	新版本通常在 GitHub 预发布约一天后转为正式版。开启后会提供标记为测试版的更新，关闭后仅提供正式版。已安装的测试版会保留至下次更新。
+A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.	查看应用新版内容、下载和安装，保留游戏、构建包、存档、模组和设置。
+About a minute left	剩余约一分钟
+Add again	重新添加
+Adds a folder with games, with updates and DLC, for builds, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	添加游戏、更新与 DLC、构建输出或前端图片等文件夹。选择用途后打开文件夹选择器，可连续添加手机或 SD 卡上的多个文件夹。
+Allow alarms	允许定时任务
+Allow downloads	允许下载
+Allowed	已允许
+Also used by	也用于
+AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed.	AmiiboAPI 未列出此游戏专用的 amiibo。游戏正在查找 amiibo，可放置任意一个已导入的 amiibo。
+AmiiboAPI lists no use of it in this game. The game may still take it.	AmiiboAPI 未列出它在此游戏中的用途，但游戏仍可能识别。
+Applies at the next start.	下次启动时生效。
+As it comes	保持原样
+Ask me when I build	构建时询问
+Banner	横幅
+Bottom	下方
+Build with it	使用它构建
+Building a game	正在构建游戏
+Building now: Builds shows how far it is.	正在构建，可在构建页面查看进度。
+Builds	构建
+Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	直接构建并运行未压缩的 NSP 与 XCI，无需创建 .nup 副本，可节省数 GB 空间。原文件必须保留在原位置，应用需保留密钥。NSZ 与 XCZ 仍需导入为 .nup。
+Change order	调整顺序
+Changelog	更新日志
+Charging	充电中
+Checking this game's mods for the room…	正在检查此游戏的联机模组…
+Checking which build kits are missing.	正在检查缺少的构建工具包。
+Checking your built games.	正在检查已构建游戏。
+Checking.	正在检查。
+Choose a picture	选择图片
+Choose a screen to go to its settings.	选择屏幕进入对应设置。
+Choose another	选择其他
+Choose another file	选择其他文件
+Choose prod.keys	选择 prod.keys
+Convert	转换
+Couldn't reach the room	无法连接房间
+Counting what this app holds.	正在统计应用占用空间。
+Cover	封面
+DLC that goes in	将导入的 DLC
+Delete all	全部删除
+Delete the app's data?	删除应用数据？
+Dim	调暗
+Download mod kits	下载模组工具包
+Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	仅通过 Wi-Fi 下载，可在设置 › 应用 › 构建工具包中修改。
+Drag a box to move it, its corner to resize it	拖动框体移动位置，拖动角落调整大小
+Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.	将同样的 CRT 滤镜实时应用于下屏辅助界面。需要 Android 13 或更高版本，不适用于游戏旁的辅助界面。
+Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.	双屏辅助界面是为特定游戏设计的地图、物品或状态页面，可在下屏、游戏旁显示或通过游戏内菜单打开。可在这里安装、更新或移除，也支持离线导入 .dsmod.zip。
+Dump folder	游戏转储文件夹
+Dump folders need it, .nup files do not.	转储文件夹需要此权限，.nup 文件不需要。
+Every .bin in it and its folders	其中及其子文件夹中的所有 .bin 文件
+From the game	来自游戏
+From your picture	来自你的图片
+Frontend folder	前端文件夹
+Frontend pictures	前端图片
+Game data on it	其中的游戏数据
+Game data reset.	游戏数据已重置。
+Games found	已找到的游戏
+Go on	继续
+Go to keys	前往密钥设置
+Ground	地面
+Guide	指南
+Host	房主
+How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.	设置主页游戏显示方式：网格、列表、紧凑、轮播或封面。主页视图按钮也可切换，长按可直接选择。
+How long a pop-up stays before it goes. With TalkBack on, as long as Android's accessibility timeout asks.	弹窗自动消失前的停留时间。启用 TalkBack 时遵循 Android 无障碍超时设置。
+How many pop-ups show at the same time. The others wait their turn.	同时显示的弹窗数量，其余弹窗依次等待。
+How the app looks: its background and its colours, on both screens. Games never change.	应用在双屏上的背景与颜色，不影响游戏画面。
+Installs a companion for this game from a .dsmod.zip on this device.	从本设备的 .dsmod.zip 文件安装此游戏的辅助界面。
+Installs after the build	构建后安装
+It builds when the games before it are done.	前面的游戏构建完成后开始构建此游戏。
+It goes on with the screens off and when you leave the app.	熄屏或离开应用后仍会继续。
+It leaves yours with every game's data on it. The file you imported it from stays where it is.	保留已有游戏数据及原导入文件。
+It was not removed: the app's storage refused. Try again.	存储访问被拒绝，未移除，请重试。
+Items	项目
+Kit file not used	未使用工具包文件
+Kits come from Peanuts Native's releases on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	工具包来自 Peanuts Native 的 GitHub 发行版，可在设置中关闭下载，不会下载模组本体。
+Last 30 s	最近 30 秒
+Left	左侧
+Less than a minute left	剩余不足一分钟
+Lighten	调亮
+Looking for an amiibo	正在查找 amiibo
+Looking for more rooms	正在查找更多房间
+Mod kit	模组工具包
+Mod kits	模组工具包
+More ways	更多方式
+Move down	下移
+Move up	上移
+New	新建
+New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.	仅在 23:00 至 7:00 开始新构建。7:00 时正在进行的构建会继续，下一个等待夜间开始。Android 14 及以上需允许定时任务，以便准时开始构建。
+No TV	无电视
+No TV or monitor connected	未连接电视或显示器
+No amiibo found	未找到 amiibo
+No amiibo found there.	未在此处找到 amiibo。
+No app on this device can pick a file.	本设备没有可用于选择文件的应用。
+No app on this device can pick a picture.	本设备没有可用于选择图片的应用。
+No builds yet	暂无构建
+No history for this game's build kit yet.	此游戏的构建工具包暂无历史记录。
+No notes for this mod kit yet.	此模组工具包暂无说明。
+None of your games has a build kit to download yet.	你的游戏暂时没有可下载的构建工具包。
+None of yours fits this game. Pick one below or search.	你拥有的 amiibo 暂无适配此游戏的，选择下方项目或搜索。
+None of yours yet. Import .bin files, a folder or a ZIP pack of your own amiibo, or pick one in the game.	尚未导入 amiibo。可导入自己的 .bin 文件、文件夹或 ZIP 包，也可在游戏中选择。
+Not added yet	尚未添加
+Not allowed yet	尚未允许
+Not changed	未更改
+Not checked	未验证
+Not installed	未安装
+Not played	未游玩
+Not saved. Open the game's Mods & Cheats again and save once more.	未保存，请重新打开游戏的模组与金手指页面再保存。
+Not tested yet	尚未测试
+Nothing builds now	当前没有构建任务
+Nothing is downloaded until you turn on Download build kits.	开启下载构建工具包前不会下载任何内容。
+Only while charging	仅充电时
+Open Builds	打开构建页面
+Open that page	打开该页面
+Open the game page	打开游戏页面
+Order of the mods	模组顺序
+Overnight	夜间构建
+Pick a file…	选择文件…
+Pick the file	选择文件
+Pictures	图片
+Pictures and names come from AmiiboAPI.	图片和名称来自 AmiiboAPI。
+Play now	立即游玩
+Play with other apps' sound	允许其他应用同时播放声音
+Play without them	不使用这些内容游玩
+Pop-up place	弹窗位置
+Pop-up size	弹窗大小
+Pop-up sound	弹窗音效
+Pop-up time	弹窗时长
+Pop-ups	弹窗
+Pop-ups at once	同时显示弹窗数
+Reading the amiibo you picked.	正在读取所选 amiibo。
+Reading your games	正在读取游戏
+Rebuild now	立即重新构建
+Remove from yours	从我的列表中移除
+Reset game data	重置游戏数据
+Right	右侧
+SD card files	SD 卡文件
+Save as a ZIP	保存为 ZIP
+Search for the one you want.	搜索所需项目。
+Set the game folder first in Settings › Library	请先在设置 › 游戏库中设置游戏文件夹
+Short messages over the game, like when the second screen hides or comes back. Off shows none.	游戏上方的短提示，例如下屏隐藏或恢复时的提示。关闭后不显示。
+Show the older version	显示旧版本
+Starting	正在启动
+Take off	取下
+Temp	温度
+Temp ▲	最高温度 ▲
+Tested	已测试
+The app's animations and the moving backgrounds. System follows Android's setting, Reduced keeps fades and progress only.	应用动画与动态背景。系统模式遵循 Android 设置，精简模式仅保留淡入淡出及进度动画。
+The build stops now. Resume goes on where it stopped.	现在停止构建，之后可从停止处继续。
+The builds that end on this device show here: how long each one took, and why one stopped and what helps.	显示本设备已结束的构建及其耗时、停止原因与解决办法。
+The changelog comes from GitHub and is kept after that. Connect, then try again.	更新日志来自 GitHub，获取后将保留。请连接网络后重试。
+The companion did not install	辅助界面安装失败
+The game data was not reset: the app's storage refused. Try again.	存储访问被拒绝，游戏数据未重置，请重试。
+The game gets it the next time it looks	下次游戏查找时将取得它
+The game is reading it	游戏正在读取
+The game was not started	游戏未启动
+The last build stopped	上次构建已停止
+The last build was stopped	上次构建已停止
+The list of mod kits could not be downloaded. The mod kits on this device stay as they are.	无法下载模组工具包列表，设备上的现有工具包保持不变。
+The menus' soft open sound when a pop-up comes. Only while Sounds is on.	弹窗出现时播放轻柔的菜单音效，仅在音效开启时生效。
+The new order applies from the game's next start.	新顺序下次启动游戏时生效。
+The size of a pop-up's text, and with it the pop-up.	调整弹窗文字及弹窗整体大小。
+The update page could not be shown. The newest version is on the project's releases page.	无法显示更新页面，可在项目发行页面查看最新版本。
+They stay on this device. Nothing is uploaded.	仅保存在本设备，不上传任何内容。
+This deletes what only this app holds, and it cannot be undone.	这将删除仅由此应用保存的数据，操作不可撤销。
+This device	本设备
+This device has no app for that.	本设备没有可执行此操作的应用。
+This device has no browser.	本设备没有浏览器。
+This game	此游戏
+This game's build has no amiibo stand yet.	此游戏的构建尚不支持 amiibo 摆放功能。
+Time	时间
+Top	上方
+Up to four	最多四个
+Use here too	也在此处使用
+Use mobile data	使用移动数据
+Use mobile data this time	此次使用移动数据
+Waiting for frames	等待帧数据
+What's new in the build kit	构建工具包更新内容
+When two mods that are on have the same file, the one higher in the list wins.	两个已启用模组包含相同文件时，列表中位置更高的模组优先。
+Where and how	位置和方式
+Where new builds are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.	设置新构建文件保存位置，可选择手机或 SD 卡。首个文件夹为默认位置，也可在游戏页面指定其他位置。
+Where pop-ups show. At the top they come down from the top edge, at the bottom left and right they slide in from that side. More stack away from the edge, the newest nearest it.	设置弹窗位置。顶部弹窗从上方出现，左下或右下弹窗从对应侧出现。多个弹窗依次堆叠，最新弹窗最靠近边缘。
+You can leave this page. The download goes on while the app is open.	可以离开此页面，只要应用保持运行就会继续下载。
+Your built game plays	已构建游戏可运行
+Your game files and the folders you picked stay. A setup that does not go on after an update needs the next update of the app, not this.	游戏文件与已选文件夹保持不变。若更新后初始化无法继续，需要等待应用修复版本，而非执行此操作。
+Your keys, firmware, GPU drivers and settings.	密钥、固件、GPU 驱动及设置。
+Your room code. Others join from Join a room in Peanuts.	你的房间代码。其他玩家可通过 Peanuts Native 的加入房间功能连接。
+Yours	我的

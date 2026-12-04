@@ -45,7 +45,7 @@ class Routes(unittest.TestCase):
         self.assertIn('"Remove".contentEquals(DisplayZh.source(b))',(JAVA/'dev/peanuts/CatalogActivity.java').read_text())
         hud=(JAVA/'dev/peanuts/overlay/HudSettings.java').read_text()
         self.assertIn('DisplayZh.source((CheckBox) v)',hud)
-        self.assertIn('pick.on(values[w])',hud)
+        self.assertIn('pick.on(values[i])',hud)
     def test_reported_dynamic_display_paths(self):
         library=(JAVA/'dev/peanuts/ui/Library.java').read_text()
         self.assertIn('L10n.format("All %d", all)',library)
@@ -53,7 +53,7 @@ class Routes(unittest.TestCase):
         self.assertIn('L10n.format("Ready %d", ready)',library)
         self.assertIn('s.toString().lastIndexOf(" ") + 1',library)
         stats=(JAVA/'dev/peanuts/ui/StatsView.java').read_text()
-        self.assertIn('L10n.tr(mode == 1 ? "DOCKED" : mode == 0 ? "HANDHELD" : "LIVE")',stats)
+        self.assertIn('L10n.tr(mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live")',stats)
         self.assertIn('return L10n.tr(a);',stats)
         prepare=(JAVA/'dev/peanuts/ui/PrepareCover.java').read_text()
         self.assertIn('DisplayZh.set(count, PUi.joined("Preparing shaders"',prepare)

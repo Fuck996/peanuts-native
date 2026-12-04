@@ -194,6 +194,7 @@ def apply():
         if p.name=='HudSettings.java':
             t=t.replace('((CheckBox) v).getText()', D+'.source((CheckBox) v)').replace('b.getText()',D+'.source(b)')
             t=t.replace('name.setText(title);',f'{D}.set(name, title);').replace('val.setText(names[i] +',f'val.setText({L}.tr(names[i]) +')
+            t=t.replace('t.setText(title);', f'{D}.set(t, title);').replace('b.setText(names[i]);', f'{D}.set(b, names[i]);').replace('name.setText("Items");', f'{D}.set(name, "Items");')
             t=t.replace('.setTitle(title)',f'.setTitle({L}.tr(title))').replace('.setNegativeButton("Cancel",',f'.setNegativeButton({L}.tr("Cancel"),')
         # A fully qualified expression can be shadowed by a local variable named
         # "dev" (e.g. AdvancedPage and UserSaves). Import the adapter types instead.
@@ -246,12 +247,12 @@ def apply():
     ])
     hook(base+'dev/peanuts/ui/StartView.java', [('status.setText(s)', D+'.set(status, s)')])
     hook(base+'dev/peanuts/ui/StatsView.java', [
-        ('modeText.setText((mode == 1 ? "DOCKED" : mode == 0 ? "HANDHELD" : "LIVE") +', 'modeText.setText('+L+'.tr(mode == 1 ? "DOCKED" : mode == 0 ? "HANDHELD" : "LIVE") +'),
-        ('modeText.setText((m == 0 ? "DOCKED" : "HANDHELD") +', 'modeText.setText('+L+'.tr(m == 0 ? "DOCKED" : "HANDHELD") +'),
-        ('return "30 FPS (HOT)";', 'return '+L+'.tr("30 FPS (HOT)");'),
+        ('modeText.setText((mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +', 'modeText.setText('+L+'.tr(mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +'),
+        ('modeText.setText((m == 0 ? "Docked" : "Handheld") +', 'modeText.setText('+L+'.tr(m == 0 ? "Docked" : "Handheld") +'),
+        ('return "30 FPS (hot)";', 'return '+L+'.tr("30 FPS (hot)");'),
         ('return a;\n        String b = h.capLabel', 'return '+L+'.tr(a);\n        String b = h.capLabel'),
-        ('return a + " \\u2192 " + b;', 'return '+L+'.tr(a) + " \\u2192 " + '+L+'.tr(b);'),
-        ('thrText.setText(now == GameStats.COOL ? "COOL" : now == GameStats.WARM ? "WARM" : now == GameStats.THROTTLING ? "THROTTLING" : "GPU-BOUND")', D+'.set(thrText, now == GameStats.COOL ? "COOL" : now == GameStats.WARM ? "WARM" : now == GameStats.THROTTLING ? "THROTTLING" : "GPU-BOUND")'),
+        ('return a + " \\u2192 " + b;', 'return '+L+'.tr("Game".equals(a) ? "Game owned" : a) + " \\u2192 " + '+L+'.tr("Game".equals(b) ? "Game owned" : b);'),
+        ('thrText.setText(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")', D+'.set(thrText, now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")'),
     ])
     hook(base+'dev/nxnative/android/GameSettings.java', [
         ('"Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " makes shaders with an updated translator. "',

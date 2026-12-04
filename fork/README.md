@@ -1,6 +1,6 @@
 # Fork overlays
 
-This branch is based on the upstream 0.1.9 release. The source tree remains upstream
+This branch is based on the upstream 0.1.11 release. The source tree remains upstream
 English. All fork UI mappings live in `zh-cn/`; the build-only adapter materializes
 translations in a disposable checkout before packaging. Existing choice values and
 route keys remain English, separately from the displayed Chinese labels. Unknown
