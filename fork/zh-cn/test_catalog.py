@@ -62,6 +62,9 @@ public final class CatalogSmoke {
             if (!"正在构建 2".equals(L10n.format("Building %d", 2))) throw new AssertionError("Building count");
             if (!"就绪 3".equals(L10n.format("Ready %d", 3))) throw new AssertionError("Ready count");
             if (!"由游戏决定".equals(L10n.tr("GAME OWNED"))) throw new AssertionError("Runtime frame cap");
+            if (!"底座模式".equals(L10n.tr("Docked")) || !"掌机模式".equals(L10n.tr("Handheld"))) throw new AssertionError("Runtime console mode");
+            if (!"由游戏决定".equals(L10n.tr("Game owned"))) throw new AssertionError("New runtime frame cap");
+            if (!"测试版更新".equals(L10n.tr("Beta updates"))) throw new AssertionError("New update menu");
             if (!"约 2–5 分钟".equals(L10n.format("about %d-%d minutes", 2, 5))) throw new AssertionError("Prepare estimate");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
