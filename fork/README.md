@@ -19,6 +19,11 @@ profile for title 0100C2A01A730000, update 1.1.3 (v851968), without changing sha
 or runtime data. The Apple-platform results are not Android verification. Controller only;
 validate on the actual Android device before claiming support.
 
+The Chinese title overlay uses the game's own Simplified Chinese name where available,
+then Traditional Chinese, retaining the underlying name and all IDs/paths. No
+translation is invented for a game without Chinese metadata. Existing probes are
+refreshed on first scan after the APK update.
+
 The branch-only Actions workflow creates an APK using the existing signing identity.
 It fails closed if the signing certificate is absent or differs from the pinned
 fingerprint. No APK is installed or published automatically.

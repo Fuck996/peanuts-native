@@ -71,6 +71,11 @@ jobs:
           python fork/san14pk/apply.py
           python fork/san8r/apply.py
           python fork/fixes/finished-build-card.py
+          python fork/fixes/localized-title.py
+          python fork/fixes/test_localized_title.py
+          cmake -S dm/peanuts/import -B "$RUNNER_TEMP/title-metadata-tests" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/title-metadata-tests" --target nup_meta_test -j 2
+          "$RUNNER_TEMP/title-metadata-tests/nup_meta_test"
           python fork/fixes/test_finished_build_card.py
           mapfile -t game_ids < <(grep -E '^[0-9A-F]{16}$' peanuts/release-titles.txt)
           (( ${#game_ids[@]} > 0 ))
