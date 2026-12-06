@@ -14,6 +14,11 @@ Chinese title 0100CD4012DCA000, update 1.1.1 (v786432). This is an experimental
 import and requires device testing. Its apply script builds the catalogs on top
 of the upstream release list without replacing it.
 
+SAN8R is also enabled experimentally by `san8r/apply.py`, reusing the existing nxnative
+profile for title 0100C2A01A730000, update 1.1.3 (v851968), without changing shader
+or runtime data. The Apple-platform results are not Android verification. Controller only;
+validate on the actual Android device before claiming support.
+
 The branch-only Actions workflow creates an APK using the existing signing identity.
 It fails closed if the signing certificate is absent or differs from the pinned
 fingerprint. No APK is installed or published automatically.
@@ -24,5 +29,6 @@ python fork/zh-cn/apply.py
 python fork/zh-cn/test_catalog.py
 python fork/zh-cn/test_routes.py
 python fork/san14pk/apply.py
+python fork/san8r/apply.py
 sh peanuts/scripts/check-profiles.sh $(cat peanuts/release-titles.txt)
 ```
