@@ -1,0 +1,21 @@
+# Provisional profile; actual module IDs from local 1.1.3. Shared KTGL and SDK settings from upstream SAN8R. NOT verified playable.
+title_id	010019D01D736001
+program_id	010019D01D736001
+name	三国志8 REMAKE 威力加强版（实验）
+app_category	public.app-category.strategy-games
+pad_layout	full
+build	v851968	1.1.3	main=9e8654c4074d772675aab26778749dad	subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b	sdk=311deab1f062b504f3d646a49ddcd4e8
+package	v851968
+shader_versions	v851968
+modules	main subsdk0 sdk
+romfs_marker	0002/root.rdb
+zip_store	.fdata:.file:.rdb:.webm:.metallib
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+mem_used	0x5000000
+shader_groups	/0002/=rdb
+shader_note	SAN8R Asia 1.1.3 shared shaders
+shared_program0_romfs	1

@@ -73,12 +73,15 @@ jobs:
           python fork/fixes/finished-build-card.py
           python fork/fixes/localized-title.py
           python fork/fixes/test_localized_title.py
+          python fork/san8rpk/apply.py
           cmake -S dm/peanuts/import -B "$RUNNER_TEMP/title-metadata-tests" -DCMAKE_BUILD_TYPE=Release
-          cmake --build "$RUNNER_TEMP/title-metadata-tests" --target nup_meta_test -j 2
+          cmake --build "$RUNNER_TEMP/title-metadata-tests" --target nup_meta_test direct_test -j 2
           "$RUNNER_TEMP/title-metadata-tests/nup_meta_test"
+          "$RUNNER_TEMP/title-metadata-tests/direct_test"
           python fork/fixes/test_finished_build_card.py
           mapfile -t game_ids < <(grep -E '^[0-9A-F]{16}$' peanuts/release-titles.txt)
           (( ${#game_ids[@]} > 0 ))
+          game_ids+=(010019D01D736001) # internal PK program, not a separate catalog entry
           sh peanuts/scripts/check-profiles.sh "${game_ids[@]}"
           zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/peanuts-stage" all
 
@@ -98,6 +101,7 @@ jobs:
           # The default Gradle list belongs to Banana Native, not Peanuts Native.
           nx_games="$(grep -E '^[0-9A-F]{16}$' ../../peanuts/release-titles.txt | paste -sd , -)"
           [[ -n "$nx_games" ]]
+          nx_games="$nx_games,010019D01D736001"
           ./gradlew --no-daemon -PnxApp=peanuts -PnxAppId=peanutszh "-PnxGames=$nx_games" \
             "-PnxVersion=$version" "-PnxVersionCode=$version_code" \
             "-PnxLabel=Peanuts Native" "-PnxPackStage=$RUNNER_TEMP/peanuts-stage/stage" apk
@@ -158,6 +162,8 @@ jobs:
 
           ids = re.findall(r"(?m)^[0-9A-F]{16}$", Path("peanuts/release-titles.txt").read_text())
           assert len(ids) == len(set(ids)) and ids, "Missing or duplicate Peanuts release titles"
+          assert "010019D01D736000" in ids and "010019D01D736001" not in ids
+          ids.append("010019D01D736001") # verify the internal program assets too
           assert {"010055D009F78000", "0100F43008C44000", "0100CD4012DCA000", "0100C2A01A730000"} <= set(ids), "Regression: reference games are not in the release list"
 
           with zipfile.ZipFile(sys.argv[1]) as apk:
@@ -184,7 +190,7 @@ jobs:
               assert not any(path.lower().endswith('/lossless.dll') or path.lower() == 'lossless.dll' for path in entries)
           PY
           mkdir -p dist
-          apk_name="Peanuts-Native-${PN_VERSION}-zh-CN-San8R-San14PK-test-${GITHUB_SHA:0:8}.apk"
+          apk_name="Peanuts-Native-${PN_VERSION}-zh-CN-San8RPK-Asia-San14PK-test-${GITHUB_SHA:0:8}.apk"
           cp "$apk" "dist/$apk_name"
           (cd dist && sha256sum "$apk_name")
           echo "path=dist/$apk_name" >> "$GITHUB_OUTPUT"

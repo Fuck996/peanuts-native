@@ -1,0 +1,20 @@
+# SAN8R PK (Asia) — experimental Android test
+User's actual game metadata: application 010019D01D736000; update 851968 (1.1.3);
+five add-ons; secondary 010019D01D736001. Both program IDs and all three modules
+were verified after direct import. The SDK/subsdk builds match upstream SAN8R.
+
+Reference https://github.com/seedds/nxnative/issues/3644 (Mac only): PK uses the
+application's shared RomFS. The two actual game shader splits produced identical
+ordered keys (59,363), facts and shader package files (byte comparison); exact
+Asia program-0 shader source locations are kept once and copied for the internal
+program. No game executable, ROM, shader binary, or key is in the repo.
+
+The direct importer stages the independent PK program's executable files alongside
+program 0. In-process and normal paired code packing passed locally for the real
+game. The launcher handles the original game's program switch in a fresh Android
+game process, validates both pack identities/builds and forwards the bounded
+one-shot parameter; do not launch PK directly. Local Java/NDK compile checks pass.
+Android device execution, actual shader library creation and program switching
+are not yet verified; label as experimental. The APK build includes the internal
+program's profile but only one Asia catalog entry. Original XCI/NSP+1.1.3 needed;
+ordinary NUP format has only program 0. Do not uninstall earlier APK.
