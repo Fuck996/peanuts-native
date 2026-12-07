@@ -3,6 +3,8 @@
 from pathlib import Path
 import argparse, json, re, shutil
 
+from community import apply_community
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 APP = ROOT / 'android/app/src/main'
@@ -33,6 +35,7 @@ def read_catalog():
 def apply():
     if I18N.exists():
         raise RuntimeError('Localization already materialized; use a clean checkout.')
+    apply_community(JAVA)
     mapping = read_catalog()
     shutil.copytree(HERE / 'java/dev/peanuts/i18n', I18N)
     # The new labels are separate from the inherited catalog and take precedence.
