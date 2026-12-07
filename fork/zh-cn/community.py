@@ -64,34 +64,52 @@ def apply_community(java: Path) -> None:
     about = about_path.read_text()
     changes = [
         (
-            'import dev.nxnative.android.R;',
-            'import dev.nxnative.android.R;\nimport dev.peanuts.CommunityCompanions;',
+            'import android.widget.ImageView;',
+            'import android.widget.HorizontalScrollView;\nimport android.widget.ImageView;',
         ),
         (
             '{"Overview", "Games", "Credits", "Licenses"}',
-            '{"Overview", "Games", "Credits", "Licenses", "4NPC"}',
+            '{"Overview", "Games", "Credits", "Licenses", "Mod Creator"}',
+        ),
+        (
+            '        PUi.Segmented seg = new PUi.Segmented(a, TABS, tab, i -> {',
+            '''        HorizontalScrollView tabStrip = ModCreatorAbout.tabStrip(a);
+        PUi.Segmented seg = new PUi.Segmented(a, TABS, tab, i -> {''',
+        ),
+        (
+            '''        LinearLayout.LayoutParams sp = wide ? new LinearLayout.LayoutParams(PUi.dp(a, 380), ViewGroup.LayoutParams.WRAP_CONTENT) : PUi.fill();
+        if (wide) sp.gravity = Gravity.END;
+        PUi.add(col, seg, wide ? 4 : 12, sp);''',
+            '''        ModCreatorAbout.setTabs(tabStrip, seg);
+        PUi.add(col, tabStrip, wide ? 4 : 12, PUi.fill());''',
+        ),
+        (
+            '    private static void render(Activity a, LinearLayout body, boolean wide, CharSequence buildTag, Runnable update, Runnable faq) {',
+            '    private static void render(Activity a, LinearLayout body, HorizontalScrollView tabStrip, boolean wide, CharSequence buildTag, Runnable update, Runnable faq) {',
         ),
         (
             '            case 3: licenses(a, body, wide); break;',
             '''            case 3: licenses(a, body, wide); break;
-            case 4: community(a, body); break;''',
+            case 4: ModCreatorAbout.fill(a, body); break;''',
         ),
         (
-            '    // ---- Overview ----',
-            '''    private static void community(Activity a, LinearLayout body) {
-        body.addView(PUi.text(a, "4NPC", 24, R.color.bn_text, 800));
-        PUi.add(body, PUi.body(a, "Community adaptations for Peanuts Native."), 8);
-        Flow links = new Flow(a, PUi.dp(a, 8));
-        links.addView(PUi.button(a, "Xiaohongshu", PUi.Kind.TONAL, v -> open(a, CommunityCompanions.XIAOHONGSHU)));
-        links.addView(PUi.button(a, "Bilibili", PUi.Kind.TONAL, v -> open(a, CommunityCompanions.BILIBILI)));
-        links.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, CommunityCompanions.REPOSITORY)));
-        links.addView(PUi.button(a, "MIT License", PUi.Kind.TONAL, v -> open(a, CommunityCompanions.LICENSE)));
-        PUi.add(body, links, 14);
-    }
-
-    // ---- Overview ----''',
+            '''        ViewGroup col = body.getParent() instanceof ViewGroup ? (ViewGroup) body.getParent() : null;   // the tabs: down goes here (the page's ScrollView
+        if (col != null) for (int i = 0; i < col.getChildCount(); i++) {                             // moves the focus by its own search, nearest first)
+            if (!(col.getChildAt(i) instanceof PUi.Segmented)) continue;
+            ViewGroup seg = (ViewGroup) col.getChildAt(i);
+            for (int k = 0; k < seg.getChildCount(); k++) seg.getChildAt(k).setNextFocusDownId(first.getId());
+        }''',
+            '        ModCreatorAbout.focusBelow(tabStrip, first);',
+        ),
+        (
+            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.bn_text_2, 600), 2);',
+            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, ModCreatorAbout.version(), 15, R.color.bn_text_2, 600), 2);',
         ),
     ]
+    if about.count('render(a, body, wide, buildTag, update, faq);') != 2:
+        raise RuntimeError(f'{about_path}: expected the initial render and the tab callback')
+    about = about.replace('render(a, body, wide, buildTag, update, faq);',
+                          'render(a, body, tabStrip, wide, buildTag, update, faq);')
     for before, after in changes:
         about = replace_hook(about, before, after, about_path)
 
@@ -150,6 +168,11 @@ def apply_community(java: Path) -> None:
 
     project = HERE / 'java/dev/peanuts/CommunityCompanions.java'
     (dev / project.name).write_bytes(project.read_bytes())
+    creator = HERE / 'java/dev/peanuts/ui/ModCreatorAbout.java'
+    (dev / 'ui' / creator.name).write_bytes(creator.read_bytes())
+    drawables = java.parent / 'res/drawable'
+    for icon in (HERE / 'res/drawable').glob('pn_creator_*'):
+        (drawables / icon.name).write_bytes(icon.read_bytes())
     path.write_text(catalog)
     about_path.write_text(about)
     updater_path.write_text(updater)
