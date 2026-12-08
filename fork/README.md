@@ -14,10 +14,18 @@ Chinese title 0100CD4012DCA000, update 1.1.1 (v786432). This is an experimental
 import and requires device testing. Its apply script builds the catalogs on top
 of the upstream release list without replacing it.
 
-SAN8R is also enabled experimentally by `san8r/apply.py`, reusing the existing nxnative
-profile for title 0100C2A01A730000, update 1.1.3 (v851968), without changing shader
-or runtime data. The Apple-platform results are not Android verification. Controller only;
-validate on the actual Android device before claiming support.
+SAN8R has two separate experimental entries in About › Games:
+
+| Entry | Application ID | Profile update | Build input |
+| --- | --- | --- | --- |
+| SAN8R standalone | 0100C2A01A730000 | 1.1.3 (v851968) | The matching base ROM and update, or their own dump/NUP. No Asian PK input is required. This profile runs program 0 only. |
+| SAN8R Asia | 010019D01D736000 | 1.1.3 (v851968) | Build the base game alone when the input has only program 0. When there is a program 1, retain both from the original uncompressed NSP/XCI in direct mode. |
+
+One ROM file is not necessarily one program: the package and update determine the
+layout, not the file count. The PK program is internal, not a third library entry.
+See [the Asian profile notes](san8rpk/README.md). Apple-platform results and pack
+checks do not establish Android gameplay compatibility. Other game versions or
+application IDs are not covered by these two profiles.
 
 The Chinese title overlay uses the game's own Simplified Chinese name where available,
 then Traditional Chinese, retaining the underlying name and all IDs/paths. No

@@ -9,7 +9,7 @@ title = "0100C2A01A730000"
 profile = root / "dm/games" / title / "game.tsv"
 release = root / "peanuts/release-titles.txt"
 catalog = root / "peanuts/games.tsv"
-name = "三国志8 Remake（实验性）"
+name = "三国志8 REMAKE 本篇（实验性）"
 
 rows = profile.read_text(encoding="utf-8").splitlines()
 if not any(row.startswith("build\tv851968\t1.1.3\t") for row in rows):

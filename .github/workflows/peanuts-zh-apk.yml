@@ -74,6 +74,7 @@ jobs:
           python fork/fixes/localized-title.py
           python fork/fixes/test_localized_title.py
           python fork/san8rpk/apply.py
+          python fork/san8rpk/test_program_layout.py
           cmake -S dm/peanuts/import -B "$RUNNER_TEMP/title-metadata-tests" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/title-metadata-tests" --target nup_meta_test direct_test -j 2
           "$RUNNER_TEMP/title-metadata-tests/nup_meta_test"
@@ -160,7 +161,7 @@ jobs:
           grep -Fx "application-label:'Peanuts Native'" "$RUNNER_TEMP/peanuts-badging.txt"
           python peanuts/scripts/check-apk-holes.py "$apk"
           python - "$apk" <<'PY'
-          import io, re, sys, zipfile
+          import io, json, re, sys, zipfile
           from pathlib import Path
 
           ids = re.findall(r"(?m)^[0-9A-F]{16}$", Path("peanuts/release-titles.txt").read_text())
@@ -171,6 +172,16 @@ jobs:
 
           with zipfile.ZipFile(sys.argv[1]) as apk:
               entries = set(apk.namelist())
+              # The user-facing About list is a JSON resource, not the DEX profile tables.
+              games = json.loads(apk.read("res/raw/peanuts_games.json"))["games"]
+              catalog_ids = [g["title_id"] for g in games]
+              assert len(catalog_ids) == len(set(catalog_ids)), "Duplicate About catalog entries"
+              assert set(catalog_ids) == set(ids) - {"010019D01D736001"}, "About catalog differs from public release titles"
+              catalog = dict(zip(catalog_ids, games))
+              for title, edition in {"0100C2A01A730000": "本篇", "010019D01D736000": "亚洲版"}.items():
+                  assert edition in catalog[title]["name"], f"{title}: missing edition in About catalog"
+                  assert any(b["number"] == 851968 and b["display"] == "1.1.3"
+                             for b in catalog[title]["builds"]), f"{title}: SAN8R 1.1.3 not listed"
               required = {
                   'lib/arm64-v8a/libnxhost.so',
                   'lib/arm64-v8a/libnximport.so',

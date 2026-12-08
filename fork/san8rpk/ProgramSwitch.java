@@ -39,6 +39,7 @@ final class ProgramSwitch {
         } catch (IOException | RuntimeException e) { return false; }
     }
     private static File peer(Context c, File game, File basePack) throws IOException {
+        if (!Pack.san8rPairRequired(basePack, BASE)) return null;
         File parent = game.getParentFile();
         File[] places = {new File(basePack, "programs/1"), AppStorage.pack(c, PK),
                 new File(parent, PK + "-work/android-pack")};

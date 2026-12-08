@@ -16,5 +16,9 @@ game process, validates both pack identities/builds and forwards the bounded
 one-shot parameter; do not launch PK directly. Local Java/NDK compile checks pass.
 Android device execution, actual shader library creation and program switching
 are not yet verified; label as experimental. The APK build includes the internal
-program's profile but only one Asia catalog entry. Original XCI/NSP+1.1.3 needed;
-ordinary NUP format has only program 0. Do not uninstall earlier APK.
+program's profile but only one Asia catalog entry. Program 0 alone no longer
+requires a second pack. If the selected source carries program 1, use the
+original uncompressed XCI/NSP; conversion to NUP would drop it. An existing
+NUP holds only program 0 and cannot be used to reconstruct PK. A completed
+base-only pack does not use a stale PK pack from an earlier build. Do not
+uninstall an earlier APK just to rebuild the game.
