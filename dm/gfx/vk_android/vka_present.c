@@ -762,7 +762,10 @@ static void swap_destroy(int surface_too) {
         if (g_sview[i]) { vk.vkDestroyImageView(V.dev, g_sview[i], NULL); g_sview[i] = VK_NULL_HANDLE; }
     }
     g_nimg = 0;
-    if (g_swap) vk.vkDestroySwapchainKHR(V.dev, g_swap, NULL);
+    if (g_swap) {
+        vk.vkDestroySwapchainKHR(V.dev, g_swap, NULL);
+        vka_display_fps_reset();
+    }
     g_swap = VK_NULL_HANDLE;
     if (surface_too && g_surf) { vk.vkDestroySurfaceKHR(V.inst, g_surf, NULL); g_surf = VK_NULL_HANDLE; }
 }
@@ -855,7 +858,20 @@ static void timing_poll(int fg_grid) {
     if (!V.display_timing || !g_swap || !vk.vkGetPastPresentationTimingGOOGLE) return;
     VkPastPresentationTimingGOOGLE pt[16]; uint32_t n = 16;
     if (vk.vkGetPastPresentationTimingGOOGLE(V.dev, g_swap, &n, pt) < 0) return;
-    for (uint32_t i = 0; i < n; i++) pres_note(pt[i].presentID, pt[i].actualPresentTime / 1e9);
+    // Feed the display counter in timestamp order without changing the order
+    // of the existing pacing samples. The driver usually returns one record.
+    uint64_t actual[16];
+    for (uint32_t i = 0; i < n; i++) {
+        const uint64_t time = pt[i].actualPresentTime;
+        pres_note(pt[i].presentID, time / 1e9);
+        uint32_t j = i;
+        while (j > 0 && actual[j - 1] > time) {
+            actual[j] = actual[j - 1];
+            j--;
+        }
+        actual[j] = time;
+    }
+    for (uint32_t i = 0; i < n; i++) vka_display_fps_note(actual[i]);
     // PEANUTS: raw driver feedback, correlated by present ID with the request below and SurfaceFlinger frame history. Disabled outside diagnosis.
     if (VKA_ENV("DM_VK_PRESENT_TRACE", 0)) for (uint32_t i = 0; i < n; i++)
         VLOG("present trace shown id=%u desired=%llu actual=%llu earliest=%llu margin=%llu poll=%llu",

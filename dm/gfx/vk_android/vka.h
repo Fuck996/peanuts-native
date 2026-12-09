@@ -746,6 +746,10 @@ void vka_present_init(void);
 // The overlay's counts (vka_fps.c): each image the present thread handed to the swapchain (shown), the game's own or a generated one; frame generation's state
 void vka_fps_note(int shown, int generated);
 void vka_fps_fg(int state, int mult);
+// Display feedback for the main swapchain. The reader returns -1 until a fresh sample exists.
+void vka_display_fps_note(uint64_t actual_ns);
+void vka_display_fps_reset(void);
+int vka_display_fps(void);
 // PEANUTS(upstream-candidate): Frame generation (vka_framegen.c; LSFG in lsfg/, GPL-3.0-or-later): for the game frame about to be presented (its window texture, crop, period, timeline value, NVN format,
 // and the previous game frame's display-acquire and game-wait durations in seconds), the images
 // to present before it (gen, at most VKA_FG_MAX, the present takes its own references), how long each image of this frame should stay (hold, seconds; 0 = the game's period)

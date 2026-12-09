@@ -63,4 +63,18 @@ class Routes(unittest.TestCase):
         self.assertIn('L10n.format("%s, %d DLC.',dialog)
         shader=(JAVA/'dev/nxnative/android/GameSettings.java').read_text()
         self.assertIn('L10n.format("Optional: the game plays as it does now.',shader)
+    def test_game_menu_and_stats_settings_text(self):
+        menu=(JAVA/'dev/peanuts/ingame/GameMenu.java').read_text()
+        self.assertIn('DisplayZh.set(t, it.title)', menu)
+        self.assertIn('L10n.format("Playing for %1$d h %2$d min", min / 60, min % 60)', menu)
+        stats=(JAVA/'dev/peanuts/ui/StatsView.java').read_text()
+        for source in ('names[i]', 'labels[i]', 'label'):
+            self.assertIn(f'DisplayZh.set(b, {source});', stats)
+        self.assertIn('L10n.format("Brightness %1$d %%", PeanutsPrefs.statsBrightness(getContext()))', stats)
+        self.assertIn('L10n.format("Brightness %1$d %%", p + 30)', stats)
+        self.assertIn('pick.accept(k)', stats)
+        self.assertIn('fps.set(displayed >= 0 ? displayed : rate);', stats)
+        self.assertIn('DisplayZh.set(fpsSource, displayed >= 0 ? "Displayed FPS" : "Game FPS");', stats)
+        self.assertIn('1000f / rate', stats)
+        self.assertIn('setShown(StatsConfig.preset(k))', stats)
 if __name__=='__main__': unittest.main()

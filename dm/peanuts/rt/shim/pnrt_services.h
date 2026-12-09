@@ -46,5 +46,7 @@ struct PerfTotals {
 };
 /// Running totals for "@perf.*" (all zero without a host).
 [[nodiscard]] PerfTotals ReadPerfTotals();
+/// The last measured display rate, or -1 before feedback or without an Android host.
+[[nodiscard]] int DisplayFps();
 
 } // namespace PnShim

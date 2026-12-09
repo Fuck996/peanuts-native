@@ -3,6 +3,7 @@
 // draws its text into a bitmap and hands it back (nxhost_overlay_set), and the present draws that into the game's images (vka_present.c ovl_draw). The log gets the same
 // numbers every 15 s ("[vk] fps: ...")
 #if defined(__ANDROID__)
+#include <jni.h>
 #include "vka.h"
 #include "vk_android.h"
 
@@ -10,6 +11,48 @@ static uint64_t g_win_t0, g_base_n, g_out_n, g_base_ns_sum, g_last_base, g_log_t
 static _Atomic uint32_t g_pub_base, g_pub_out, g_pub_ft;   // published: fps x 100, fps x 100, frame time in µs
 static _Atomic uint64_t g_pub_t;                          // when they were published (now_ns)
 static _Atomic int g_fg_state, g_fg_mult;                 // frame generation: 0 off, 1 generating, 2 on but not generating (warming up, paced out), -1 unavailable; frames per game frame
+
+// Actual timestamps arrive from the main swapchain's presentation feedback. A
+// single atomic pairs a completed sample with the timestamp used to check its age.
+static uint64_t g_display_start, g_display_last, g_display_intervals; // present thread only
+static _Atomic uint64_t g_display_sample;
+static const uint64_t display_fps_stale_ns = 2000000000ull;
+
+void vka_display_fps_reset(void) {
+    g_display_start = g_display_last = g_display_intervals = 0;
+    atomic_store_explicit(&g_display_sample, 0, memory_order_relaxed);
+}
+
+void vka_display_fps_note(uint64_t actual_ns) {
+    if (actual_ns <= g_display_last || actual_ns >= INT64_MAX) return;
+    if (!g_display_start || actual_ns - g_display_last > display_fps_stale_ns) {
+        vka_display_fps_reset();
+        g_display_start = g_display_last = actual_ns;
+        return;
+    }
+    g_display_last = actual_ns;
+    g_display_intervals++;
+    const uint64_t elapsed_ns = actual_ns - g_display_start;
+    if (elapsed_ns < 1000000000ull) return;
+    const uint64_t fps = (g_display_intervals * 1000000000ull + elapsed_ns / 2) / elapsed_ns;
+    atomic_store_explicit(&g_display_sample, ((actual_ns / 1000000ull) << 16) | (fps > UINT16_MAX ? UINT16_MAX : fps),
+                          memory_order_relaxed);
+    g_display_start = actual_ns;
+    g_display_intervals = 0;
+}
+
+int vka_display_fps(void) {
+    const uint64_t sample = atomic_load_explicit(&g_display_sample, memory_order_relaxed);
+    const uint64_t stamp_ns = (sample >> 16) * 1000000ull;
+    if (!sample || now_ns() - stamp_ns >= display_fps_stale_ns) return -1;
+    return (int)(sample & UINT16_MAX);
+}
+
+JNIEXPORT jint JNICALL Java_dev_peanuts_Bridge_displayFps(JNIEnv *env, jclass cls) {
+    (void)env;
+    (void)cls;
+    return vka_display_fps();
+}
 
 void vka_fps_fg(int state, int mult) { atomic_store(&g_fg_state, state); atomic_store(&g_fg_mult, mult); }
 

@@ -488,6 +488,7 @@ void TestHostValues() {
     CHECK(power.has_battery && power.percentage == 57 && power.charging);
     // Through the lifted host values, as a page or a module reads them: a game at 30 frames a second whose frames take 12.5 ms of GPU time
     s64 now = 1'000'000'000;
+    int presented = -1;
     Core::Mods::HostValues values;
     values.SetSource({
         .now_ns = [&now] { return now; },
@@ -500,7 +501,10 @@ void TestHostValues() {
             return Core::Mods::PerfSample{totals.game_frames, totals.system_frames, totals.frametime_ns, now / 1000};
         },
         .screen = {},
+        .display_fps = [&presented] { return presented; },
     });
+    CHECK(!values.GetI64("@perf.display_fps"));
+    presented = 44;
     for (int tick = 0; tick < 120; ++tick) {
         values.Update();
         now += 16'666'667;
@@ -512,6 +516,13 @@ void TestHostValues() {
     }
     CHECK(values.GetI64("@device.battery_present") == 1 && values.GetI64("@device.battery_pct") == 57 && values.GetI64("@device.charging") == 1);
     CHECK(values.HasPerf() && values.GetI64("@perf.fps") == 30 && values.GetI64("@perf.speed_pct") == 100);
+    CHECK(values.GetI64("@perf.display_fps") == 44 && values.GetF64("@perf.display_fps") == 44);
+    Core::Mods::StateSnapshot snapshot;
+    values.Publish(snapshot);
+    CHECK(snapshot.ints.at("@perf.display_fps") == 44);
+    presented = -1;
+    values.Publish(snapshot);
+    CHECK(!values.GetI64("@perf.display_fps") && !snapshot.ints.contains("@perf.display_fps"));
     const auto frametime = values.GetF64("@perf.frametime_ms");
     CHECK(frametime && *frametime > 12.4 && *frametime < 12.6 && values.GetI64("@perf.frametime_x10") == 125);
     std::printf("host values: battery %lld%% charging %lld, fps %lld, speed %lld%%, frametime %.2f ms\n", static_cast<long long>(*values.GetI64("@device.battery_pct")),

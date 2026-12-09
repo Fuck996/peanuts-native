@@ -22,6 +22,37 @@ def replace_exact(text, old, new, path, minimum=1):
         raise RuntimeError(f'{path}: expected display hook not found: {old}')
     return pattern.sub(lambda _: new, text)
 
+def localize_play_session(text, path):
+    """Translate visible play durations without changing the elapsed-time or ledger data."""
+    if path.name in ('GameMenu.java', 'GameRows.java'):
+        old = """if (min < 1) return "Just started";
+        if (min < 60) return "Playing for " + min + " min";
+        return "Playing for " + (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : "");"""
+        new = f"""if (min < 1) return {L}.tr("Just started");
+        if (min < 60) return {L}.format("Playing for %1$d min", min);
+        return min % 60 == 0 ? {L}.format("Playing for %1$d h", min / 60)
+                             : {L}.format("Playing for %1$d h %2$d min", min / 60, min % 60);"""
+        return replace_exact(text, old, new, path)
+    if path.name == 'PlayLedger.java':
+        old = """if (min < 1) return "Less than a minute";
+        if (min < 60) return min + " min";
+        long h = min / 60, m = min % 60;
+        return h >= 100 || m == 0 ? h + " h" : h + " h " + m + " min";"""
+        new = f"""if (min < 1) return {L}.tr("Less than a minute");
+        if (min < 60) return {L}.format("%1$d min", min);
+        long h = min / 60, m = min % 60;
+        return h >= 100 || m == 0 ? {L}.format("%1$d h", h) : {L}.format("%1$d h %2$d min", h, m);"""
+        return replace_exact(text, old, new, path)
+    if path.name == 'PlayTime.java':
+        old = 'return name + ": " + PlayLedger.text(ms) + " this time" + (all != null && all.ms > ms ? ", " + PlayLedger.text(all.ms) + " in all" : "");'
+        new = f'''return all != null && all.ms > ms
+                    ? {L}.format("%1$s: %2$s this time, %3$s in all", name, PlayLedger.text(ms), PlayLedger.text(all.ms))
+                    : {L}.format("%1$s: %2$s this time", name, PlayLedger.text(ms));'''
+        text = replace_exact(text, ': "Played";', f': {L}.tr("Played");', path)
+        return replace_exact(text, old, new, path)
+    return text
+
+
 def read_catalog():
     mapping = {}
     for p in sorted((HERE / 'java').rglob('*.java')):
@@ -142,6 +173,13 @@ def apply():
         if p.name == 'SidePanel.java':
             for name,val in [('fpsNow','Prefs.HEAT_TEXT'), ('fpsNow','runs'), ('b','v == 0 ? "Game owned" : v + " fps"')]:
                 t=t.replace(name+'.setText('+val+');',D+'.set('+name+', '+val+');')
+        if p.name == 'Library.java':
+            t = replace_exact(t, 'findCaption.setText(findText.isEmpty() ? "Find" : findText);',
+                              f'findCaption.setText(findText.isEmpty() ? {L}.tr("Find") : findText);', p)
+            t = replace_exact(t, 'R.drawable.ic_search, "Find", "Find a game", null,',
+                              f'R.drawable.ic_search, {L}.tr("Find"), {L}.tr("Find a game"), null,', p)
+        if p.parent.name in ('ingame', 'launch'):
+            t = localize_play_session(t, p)
         # Format only known UI phrases at their display call sites, not stored values.
         dynamic = {
             'QuickButton.java': [
@@ -249,7 +287,27 @@ def apply():
          D+'.set(count, PUi.joined("Preparing shaders", '+L+'.format("%,d of %,d", done, total), (int) (100L * done / total) + "%"))'),
     ])
     hook(base+'dev/peanuts/ui/StartView.java', [('status.setText(s)', D+'.set(status, s)')])
+    hook(base+'dev/peanuts/ui/GameStats.java', [
+        ('String.format(Locale.ROOT, "%dh%02d", minutes / 60, minutes % 60) : minutes + "m"',
+         L+'.format("%1$dh%2$02d", minutes / 60, minutes % 60) : '+L+'.format("%1$dm", minutes)'),
+    ])
     hook(base+'dev/peanuts/ui/StatsView.java', [
+        ('fpsSource.setText(displayed >= 0 ? "Displayed FPS" : "Game FPS");',
+         D+'.set(fpsSource, displayed >= 0 ? "Displayed FPS" : "Game FPS");'),
+        ('R.drawable.ic_settings, "Stats settings",', 'R.drawable.ic_settings, '+L+'.tr("Stats settings"),'),
+        ('{StatsConfig.BAT, "Power",', '{StatsConfig.BAT, "Battery",'),
+        ('"CPU cap " + Math.round(cap * 100) + "%"', L+'.format("CPU cap %1$d%%", Math.round(cap * 100))'),
+        ('bento ? (peaked ? "\\u25B2" + socPeak + "\\u00B0 peak" : "Now") : peaked ? "Temp \\u25B2" + socPeak + "\\u00B0" : "Temp"',
+         'bento ? (peaked ? '+L+'.format("▲%1$d° peak", socPeak) : '+L+'.tr("Now")) : peaked ? '+L+'.format("Temp ▲%1$d°", socPeak) : '+L+'.tr("Temp")'),
+        ('lab.setText(charging ? "Charging" : left < 0 ? "Battery" : PUi.joined("Bat", until));',
+         D+'.set(lab, charging ? "Charging" : left < 0 ? "Battery" : PUi.joined('+L+'.tr("Bat"), until));'),
+        ('b.setText(names[i]);', D+'.set(b, names[i]);'),
+        ('b.setText(labels[i]);', D+'.set(b, labels[i]);'),
+        ('b.setText(label);', D+'.set(b, label);'),
+        ('new String[] {"Last 30 s", "Live"}', 'new String[] {"Last 30 s", "Real time"}'),
+        ('"Brightness " + PeanutsPrefs.statsBrightness(getContext()) + " %"', L+'.format("Brightness %1$d %%", PeanutsPrefs.statsBrightness(getContext()))'),
+        ('"Brightness " + (p + 30) + " %"', L+'.format("Brightness %1$d %%", p + 30)'),
+        ('R.drawable.ic_back, backLabel,', 'R.drawable.ic_back, '+L+'.tr(backLabel),'),
         ('modeText.setText((mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +', 'modeText.setText('+L+'.tr(mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +'),
         ('modeText.setText((m == 0 ? "Docked" : "Handheld") +', 'modeText.setText('+L+'.tr(m == 0 ? "Docked" : "Handheld") +'),
         ('return "30 FPS (hot)";', 'return '+L+'.tr("30 FPS (hot)");'),

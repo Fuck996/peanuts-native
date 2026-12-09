@@ -6,6 +6,7 @@
 //   @device.battery_pct      0-100, -1 when unknown or there is no battery
 //   @device.charging         1 while charging, else 0
 //   @perf.fps                game FPS (float; the int copy is rounded)
+//   @perf.display_fps        measured upper-screen FPS including generated frames, when available
 //   @perf.speed_pct          emulation speed in percent (float; the int copy is rounded)
 //   @perf.frametime_ms       wall time per system frame excluding waits, in ms (float; int rounded)
 //   @perf.frametime_x10      frametime_ms * 10, rounded (value widgets draw integers only)
@@ -73,6 +74,7 @@ struct HostValueSource {
     std::function<PowerReading()> power;
     std::function<std::optional<PerfSample>()> perf; ///< nullopt while there are no stats
     std::function<ScreenPane()> screen;               ///< runtime 25
+    std::function<int()> display_fps;                ///< -1 until presentation feedback is available
 };
 
 /// The published key names (runtime 21).
@@ -81,6 +83,7 @@ inline constexpr const char* BatteryPresent = "@device.battery_present";
 inline constexpr const char* BatteryPct = "@device.battery_pct";
 inline constexpr const char* Charging = "@device.charging";
 inline constexpr const char* Fps = "@perf.fps";
+inline constexpr const char* DisplayFps = "@perf.display_fps";
 inline constexpr const char* SpeedPct = "@perf.speed_pct";
 inline constexpr const char* FrametimeMs = "@perf.frametime_ms";
 inline constexpr const char* FrametimeX10 = "@perf.frametime_x10";

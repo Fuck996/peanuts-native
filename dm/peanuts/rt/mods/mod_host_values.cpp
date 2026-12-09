@@ -168,6 +168,11 @@ void HostValues::Update() {
 }
 
 void HostValues::Publish(StateSnapshot& snapshot) const {
+    if (const auto display_fps = GetI64(HostKeys::DisplayFps)) {
+        snapshot.ints[HostKeys::DisplayFps] = *display_fps;
+    } else {
+        snapshot.ints.erase(HostKeys::DisplayFps);
+    }
     if (have_power) {
         snapshot.ints[HostKeys::BatteryPresent] = power.present ? 1 : 0;
         snapshot.ints[HostKeys::BatteryPct] = power.pct;
@@ -193,6 +198,12 @@ void HostValues::Publish(StateSnapshot& snapshot) const {
 }
 
 std::optional<s64> HostValues::GetI64(std::string_view name) const {
+    if (name == HostKeys::DisplayFps && source.display_fps) {
+        const int measured = source.display_fps();
+        if (measured >= 0) {
+            return measured;
+        }
+    }
     if (have_power) {
         if (name == HostKeys::BatteryPresent) {
             return power.present ? 1 : 0;

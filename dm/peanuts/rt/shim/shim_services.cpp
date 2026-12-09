@@ -22,6 +22,10 @@ extern "C" int pn_host_power(int* percent, int* charging) __attribute__((weak));
 extern "C" void pn_host_perf_totals(uint64_t* game_frames, uint64_t* system_frames, int64_t* frametime_ns) __attribute__((weak));
 extern "C" int pn_host_aoc_open(const char* aoc_dir, int index, PnRtRomfs* out, char* why, size_t why_size) __attribute__((weak));
 
+#ifdef __ANDROID__
+extern "C" int vka_display_fps() __attribute__((weak));
+#endif
+
 namespace PnShim {
 namespace {
 
@@ -280,6 +284,15 @@ PerfTotals ReadPerfTotals() {
         totals = {game, system, frametime};
     }
     return totals;
+}
+
+int DisplayFps() {
+#ifdef __ANDROID__
+    if (&vka_display_fps != nullptr) {
+        return vka_display_fps();
+    }
+#endif
+    return -1;
 }
 
 } // namespace PnShim

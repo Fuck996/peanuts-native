@@ -840,3 +840,52 @@ Project: SAN14 Companion	作品：三国志14双屏伴侣
 Bilibili	B 站
 Xiaohongshu	小红书
 MIT License	MIT 许可证
+Back up the save	备份存档
+Backing up	正在备份
+Not backed up	备份失败
+Just now	刚刚
+This game has no save yet.	此游戏尚无存档。
+The game kept saving while it was copied. Try again in a moment.	备份时游戏仍在保存，请稍后重试。
+The backup did not finish. The save was only read, never changed.	备份未完成，存档内容未修改。
+Find a game	搜索游戏
+Playing for %1$d min	已游玩 %1$d 分钟
+Playing for %1$d h	已游玩 %1$d 小时
+Playing for %1$d h %2$d min	已游玩 %1$d 小时 %2$d 分钟
+Less than a minute	不足 1 分钟
+%1$d min	%1$d 分钟
+%1$d h	%1$d 小时
+%1$d h %2$d min	%1$d 小时 %2$d 分钟
+%1$s: %2$s this time	%1$s：本次 %2$s
+%1$s: %2$s this time, %3$s in all	%1$s：本次 %2$s，累计 %3$s
+Played	游玩记录
+Real time	实时
+Brightness %1$d %%	亮度 %1$d %%
+Tip: hold any number to see what it means. Kept for every game; a touch wakes a dimmed screen.	长按任意数值可查看说明。设置适用于所有游戏。屏幕调暗后，轻触即可恢复亮度。
+Displayed FPS includes generated frames. Frame times and the graph follow the game. The button sets the game frame rate cap.	上屏帧率包含插帧。帧时间和曲线按游戏原生帧统计。下方按钮可设置游戏帧率上限。
+The main number uses display feedback when available. The graph follows the game.	有呈现数据时优先显示上屏帧率。曲线按游戏原生帧统计。
+The share of the latest frames that came on time. 90 % or more feels smooth.	近期按时显示的帧占比。达到 90% 时，画面通常较流畅。
+Frames on time. 90 % or more feels smooth.	按时显示的帧占比。达到 90% 时，画面通常较流畅。
+How long one frame takes. 16.7 ms is 60 FPS; lower is faster.	每帧所需时间，越短越快。16.7 毫秒约为 60 FPS。
+Time per frame. 16.7 ms is 60 FPS.	每帧所需时间。16.7 毫秒约为 60 FPS。
+The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.	最慢 1% 帧对应的帧率。越接近平均帧率，画面越稳定。
+Slowest 1 % of frames. Close to FPS: no stutter.	最慢 1% 帧对应的帧率。越接近平均帧率，画面越稳定。
+How busy the graphics chip is, its clock, and the video memory the game uses (VRAM).	GPU 负载、频率和游戏使用的显存（VRAM）。
+Graphics chip load, clock and VRAM.	GPU 负载、频率和显存占用。
+The main cores' clock now and at most. CPU cap: how far the system lets them run.	CPU 主核心的当前频率及最高频率。CPU 上限指系统允许的最高频率。
+Main cores' clock. Cap: what the system allows.	CPU 主核心频率。上限由系统决定。
+The chip's temperature. The ▲ number is the highest this run.	芯片温度。▲ 标示本次运行的最高温度。
+Chip temperature; ▲ is this run's highest.	芯片温度。▲ 标示本次运行的最高温度。
+The battery's charge, or the power drawn in watts, and the time left.	电池电量或耗电功率（瓦），以及预估剩余使用时间。
+Charge or watts, and time left.	电量或功率，以及预估剩余使用时间。
+The memory the game uses, and the phone's memory in use of all of it.	游戏的内存占用，以及设备已用内存和总内存。
+Game memory, and the phone's in use.	游戏和设备的内存占用。
+How long this game has been running.	本次游戏的已运行时间。
+How long this game has run.	本次游戏的已运行时间。
+CPU cap %1$d%%	CPU 上限 %1$d%%
+▲%1$d° peak	峰值 ▲%1$d°
+Temp ▲%1$d°	温度 ▲%1$d°
+%1$dh%2$02d	%1$d 小时 %2$02d 分
+%1$dm	%1$d 分钟
+Bat	电池
+Displayed FPS	上屏帧率
+Game FPS	原生帧率

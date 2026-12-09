@@ -51,6 +51,7 @@
 #include "input_common/main.h"
 #include "video_core/dsmod/aux_routing.h"
 #include "video_core/gpu.h"
+#include "pnrt_services.h"
 
 namespace Core::Mods {
 
@@ -98,6 +99,7 @@ ModRuntime::ModRuntime(System& system_, Manifest manifest_)
                 .simulated = aux.inline_enabled.load(std::memory_order_relaxed),
             };
         },
+        .display_fps = PnShim::DisplayFps,
     });
 }
 

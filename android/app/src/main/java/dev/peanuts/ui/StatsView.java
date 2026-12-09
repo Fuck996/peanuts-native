@@ -97,7 +97,7 @@ public final class StatsView extends FrameLayout {
     private LinearLayout card;
     private View sheet, dim, ember, live, thrDot;
     private TextView tile, name, driver, thrText, modeText, target, capUnit, capCaret, graphNote;   // target, capUnit, capCaret: the frame rate cap pill
-    private TextView vLow, vCpu, vRam, vRun, vBat;
+    private TextView fpsSource, vLow, vCpu, vRam, vRun, vBat;
     private Num fps, pace, frame, gpu, soc, watts;
     private Meter mGpu, mCpu, mSoc, mBat, mRam;
     private Graph graph;
@@ -243,6 +243,11 @@ public final class StatsView extends FrameLayout {
         big.addView(fpsView);
         fpsView.setOnClickListener(v -> openControl(v, false));
         fpsView.setOnLongClickListener(v -> { explain(v, "fps"); return true; });
+        LinearLayout fpsReading = column(c);
+        if (simple) fpsReading.setGravity(Gravity.CENTER_HORIZONTAL);
+        fpsReading.addView(big, PUi.wrap());
+        fpsSource = label(c, "Game FPS");
+        fpsReading.addView(fpsSource, PUi.wrap());
         // the cap in effect (or the target and "FPS") in a pill, as the header's: it reads as a button (the frame rate cap's pop-up), with a caret while a game runs
         LinearLayout capPill = pill(c, null, null);
         capPill.setGravity(Gravity.CENTER_VERTICAL);
@@ -266,18 +271,13 @@ public final class StatsView extends FrameLayout {
         paceView.setIncludeFontPadding(false);
         pace = new Num(paceView, v -> Math.round(v) + "%", "\u2014", 3f);
         paceView.setOnLongClickListener(v -> { explain(v, "pace"); return true; });
-        View fpsBlock = big;
+        View fpsBlock;
         if (side) {   // the bento's frame rate card: the cap pill on top, the number with a small "FPS" beside it, ON PACE under it with its gauge
             LinearLayout col = column(c);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             col.addView(capPill, PUi.wrap());
             col.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
-            TextView unit = label(c, "FPS");
-            unit.setTextSize(12);
-            LinearLayout.LayoutParams ul = gapLeft(c, 6);
-            ul.bottomMargin = PUi.dp(c, 8);
-            big.addView(unit, ul);
-            col.addView(big, PUi.wrap());
+            col.addView(fpsReading, PUi.wrap());
             col.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
             LinearLayout paceRow = PUi.row(c);
             android.graphics.drawable.Drawable g = Icons.get(c, "gauge", Icons.Ink.MENU);
@@ -294,12 +294,12 @@ public final class StatsView extends FrameLayout {
         } else if (simple) {
             LinearLayout col = column(c);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
-            col.addView(big);
+            col.addView(fpsReading, PUi.wrap());
             PUi.add(col, capPill, 8, PUi.wrap());
             fpsBlock = col;
         } else {   // Full: the number with the cap pill under it, at the graph's left
             LinearLayout col = column(c);
-            col.addView(big, PUi.wrap());
+            col.addView(fpsReading, PUi.wrap());
             PUi.add(col, capPill, 6, PUi.wrap());
             fpsBlock = col;
         }
@@ -639,7 +639,9 @@ public final class StatsView extends FrameLayout {
         // the target frames are measured against: the game's own rate when the median is near one (a game held at 25 fps by a slow phone would otherwise read
         // as on pace against its own median), else the median
         float tgt = aim > 0 ? 1000f / aim : med;
-        fps.set(rate);
+        int displayed = Bridge.displayFpsSafe();
+        fps.set(displayed >= 0 ? displayed : rate);
+        fpsSource.setText(displayed >= 0 ? "Displayed FPS" : "Game FPS");
         // the pill names the cap in effect while a game runs ("120 FPS", "Game owned": what its pop-up changes), else the target the frames are measured against
         boolean named = h != null && cap != -1;
         target.setText(named ? capText(h) : aim > 0 ? "/" + aim : "");
@@ -836,7 +838,7 @@ public final class StatsView extends FrameLayout {
     // ---- the guide: what each number means, in the sheet and on a long press of its tile ----
 
     private static final String[][] GUIDE = {
-            {"fps", "FPS", "Frames each second. The pill under it sets the frame rate cap.", "Frames each second. The pill sets the cap."},
+            {"fps", "FPS", "Displayed FPS includes generated frames. Frame times and the graph follow the game. The button sets the game frame rate cap.", "The main number uses display feedback when available. The graph follows the game."},
             {"pace", "On pace", "The share of the latest frames that came on time. 90 % or more feels smooth.", "Frames on time. 90 % or more feels smooth."},
             {StatsConfig.FRAME, "Frame", "How long one frame takes. 16.7 ms is 60 FPS; lower is faster.", "Time per frame. 16.7 ms is 60 FPS."},
             {StatsConfig.LOW, "1% low", "The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.", "Slowest 1 % of frames. Close to FPS: no stutter."},

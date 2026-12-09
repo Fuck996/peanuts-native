@@ -66,6 +66,13 @@ public final class CatalogSmoke {
             if (!"由游戏决定".equals(L10n.tr("Game owned"))) throw new AssertionError("New runtime frame cap");
             if (!"测试版更新".equals(L10n.tr("Beta updates"))) throw new AssertionError("New update menu");
             if (!"约 2–5 分钟".equals(L10n.format("about %d-%d minutes", 2, 5))) throw new AssertionError("Prepare estimate");
+            if (!"备份存档".equals(L10n.tr("Back up the save"))) throw new AssertionError("Save backup label");
+            if (!"已游玩 7 分钟".equals(L10n.format("Playing for %1$d min", 7L))) throw new AssertionError("Minutes played");
+            if (!"已游玩 1 小时".equals(L10n.format("Playing for %1$d h", 1L))) throw new AssertionError("Hours played");
+            if (!"已游玩 2 小时 7 分钟".equals(L10n.format("Playing for %1$d h %2$d min", 2L, 7L))) throw new AssertionError("Elapsed total");
+            if (!"亮度 70 %".equals(L10n.format("Brightness %1$d %%", 70))) throw new AssertionError("Brightness");
+            if (!"完整".equals(L10n.tr("Full")) || !"实时".equals(L10n.tr("Real time")) ||
+                    !"像素位移".equals(L10n.tr("Pixel shifter"))) throw new AssertionError("Stats settings");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
             CharSequence[] display = L10n.items(original);
@@ -74,6 +81,7 @@ public final class CatalogSmoke {
             if (!"Settings".equals(L10n.tr("Settings"))) throw new AssertionError("Traditional Chinese fallback");
             Locale.setDefault(Locale.ENGLISH);
             if (!"Settings".equals(L10n.tr("Settings"))) throw new AssertionError("English fallback");
+            if (!"Brightness 70 %".equals(L10n.format("Brightness %1$d %%", 70))) throw new AssertionError("English brightness");
         } finally {
             Locale.setDefault(initial);
         }
