@@ -1,5 +1,5 @@
 # PEANUTS: exercise the production present scheduling block with controlled queue delays.
-"""A present deadline must use readiness after GPU and queue waits."""
+"""Check post-submit deadlines and display slots for generated and game images."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,8 +25,10 @@ class PresentDeadline(unittest.TestCase):
         preamble = r'''
 #include <assert.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <stdatomic.h>
+#include <string.h>
 #include "dm/gfx/vk_android/vka_panel.h"
 typedef int VkResult;
 enum { VK_ERROR_DEVICE_LOST = -4, VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE = 1,
@@ -43,12 +45,13 @@ static vkpanel g_panel;
 static vkgrid g_grid;
 static _Atomic uint32_t g_grid_timed, g_grid_late, g_grid_presents;
 static _Atomic uint64_t g_presentation_deadline; // PEANUTS: current display metadata
-static uint64_t test_now, queue_delay, wait_delay, deadline;
+static uint64_t test_now, queue_delay, wait_delay, deadline, ticket = 7;
+static int fg_grid, master_grid = 1;
 static int submit_error, hung, submitted, presented, unlocked;
 int nxhost_fps_limit_get(void);
 static uint64_t now_ns(void) { return test_now; }
 static int vka_hung(void) { return hung; }
-#define VKA_ENV(k, fallback) (fallback)
+#define VKA_ENV(k, fallback) (!strcmp(k, "DM_VK_PRESENT_GRID") ? master_grid : (fallback))
 #define VLOG(...) ((void)0) /* PEANUTS: diagnostic sink absent from this clock fixture. */
 static void pthread_mutex_unlock(int *mu) { assert(mu == &V.qmu); unlocked++; }
 void vka_qhold_add(int k, uint64_t ns) { (void)k; (void)ns; }
@@ -59,28 +62,85 @@ static VkResult submit(int q, int n, const void *si, int fence) {
 static VkResult present(int q, const VkPresentInfoKHR *pi) {
     (void)q; assert(submitted && !unlocked && pi->pNext);
     const VkPresentTimeGOOGLE *pt = pi->pNext->pTimes;
-    assert(pt->presentID == 7); deadline = pt->desiredPresentTime;
-    assert(deadline >= test_now); presented++; return 0;
+    assert(pt->presentID == ticket); deadline = pt->desiredPresentTime;
+    if (!g_fg_on || fg_grid) assert(deadline >= test_now);
+    presented++; return 0;
 }
 static struct { VkResult (*vkQueueSubmit)(int, int, const void *, int);
     VkResult (*vkQueuePresentKHR)(int, const VkPresentInfoKHR *); } vk = {submit, present};
-typedef struct { double period, hold; uint64_t ticket; } item;
-static void exercise(void) {
-    item value = {1. / 120, 0, 7}; const item *it = &value;
+typedef struct { double period, hold; uint64_t ticket; void *src; int fg; } item;
+static void exercise_item(item value) {
+    const item *it = &value; ticket = it->ticket;
+    submitted = presented = unlocked = 0;
     uint32_t idx = 0; unsigned k = 0; int si = 0; VkResult r;
 '''
         body = early + '\n    test_now += wait_delay;\n' + tail + '\n    (void)pr;\n}\n'
         cases = r'''
 int nxhost_fps_limit_get(void) { return 30; }
+static void exercise(void) { exercise_item((item){1. / 120, 0, 7, NULL, 0}); }
 static void reset(void) {
     const uint64_t anchor = 1000000000;
+    g_fg_on = fg_grid = 0; master_grid = 1;
+    g_refresh_ns = 8437500;
     g_panel.period = g_refresh_ns; g_panel.last = anchor;
     g_grid.last = anchor; g_last_desired = 0;
     g_grid_timed = g_grid_late = g_grid_presents = 0;
+    g_presentation_deadline = 0;
     test_now = anchor + 2000000; queue_delay = wait_delay = deadline = 0;
     submit_error = hung = submitted = presented = unlocked = 0;
 }
+// A compositor can only latch onto the first refresh at or after both
+// the requested timestamp and its queue deadline. Count distinct slots.
+static unsigned slots(int enabled, uint64_t panel, uint64_t nominal, uint64_t lead, unsigned stride) {
+    reset();
+    g_fg_on = 1; fg_grid = enabled;
+    g_grid.last = 0;
+    g_panel.period = panel;
+    g_refresh_ns = nominal;
+    g_presentation_deadline = lead;
+    const uint64_t anchor = g_panel.last;
+    uint64_t previous = 0;
+    unsigned distinct = 0;
+    for (int i = 0; i < 150; i++) {
+        for (int image = 0; image < 2; image++) {
+            test_now = anchor + 2000000 + (uint64_t)i * 2 * stride * panel + (uint64_t)image * 500000;
+            exercise_item((item){1. / 60, stride * nominal / 1e9, image ? 7 : 0, image ? NULL : &g_swap, 1});
+            assert(presented == 1);
+            uint64_t earliest = test_now + lead;
+            uint64_t slot = vkpanel_up(anchor, panel, deadline > earliest ? deadline : earliest);
+            if (enabled && previous) assert(slot == previous + stride * panel);
+            distinct += slot != previous;
+            previous = slot;
+        }
+    }
+    if (enabled) {
+        assert(g_grid_timed == 150 && g_grid_presents == 150);
+        assert(!g_grid_late);
+    }
+    return distinct;
+}
 int main(void) {
+    unsigned old_slots = slots(0, 16728000, 16666667, 16666667, 1);
+    unsigned new_slots = slots(1, 16728000, 16666667, 16666667, 1);
+    assert(old_slots == 150 && new_slots == 300);
+    assert(slots(1, 8437500, 8333333, 11333333, 2) == 300);
+    printf("30 fps x2, 150 groups: nominal fallback %u slots; shared panel grid %u slots\n", old_slots, new_slots);
+    // No feedback yet: the requested time is past the compositor deadline.
+    reset(); g_fg_on = fg_grid = 1; g_panel.period = g_panel.last = 0;
+    g_presentation_deadline = 11333333;
+    exercise_item((item){1. / 60, 1. / 60, 0, &g_swap, 1});
+    assert(deadline >= test_now + g_presentation_deadline && !g_grid.last);
+    // The first actual timestamp gives a usable phase even before measurement.
+    g_panel.last = 1000000000; g_panel.seed = g_refresh_ns;
+    exercise_item((item){1. / 60, 1. / 60, 0, &g_swap, 1});
+    assert(g_grid.last && g_grid.last >= test_now + g_presentation_deadline);
+    master_grid = 0;
+    exercise_item((item){1. / 60, 1. / 60, 7, NULL, 1});
+    assert(!g_grid.last);
+    // FG on without generated images: keep the full guest frame period.
+    reset(); g_fg_on = fg_grid = 1; exercise();
+    assert(g_grid.last == 1000000000 + 4 * g_panel.period);
+
     // The next four-refresh target is 33.75 ms after the anchor. A wait
     // consumes its half-refresh submission margin; the old code gave the
     // compositor an already elapsed deadline and still counted zero late.
@@ -112,6 +172,7 @@ int main(void) {
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stderr)
+            print(ran.stdout, end="")
 
 
 if __name__ == '__main__':

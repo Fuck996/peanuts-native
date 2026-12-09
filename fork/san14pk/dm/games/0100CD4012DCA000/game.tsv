@@ -18,6 +18,7 @@ program_id	0100CD4012DCA000
 # Game name: only a label for profile listings and the Mac window title; the iOS app name is the game name in the
 # base NSP, and the bundle ID comes from the base game title ID (build_ipa.sh / NSP script)
 name	三国志14 威力加强版
+fg_grid	on
 ipa	14With.ipa
 app_category	public.app-category.strategy-games
 

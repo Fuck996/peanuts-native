@@ -28,11 +28,18 @@ typedef struct {
 
 static inline uint64_t vkpn_absdiff(uint64_t a, uint64_t b) { return a > b ? a - b : b - a; }
 static inline void vkpanel_reset(vkpanel *p, uint64_t t) { p->period = 0; p->last = p->t0 = t; p->n = p->blocks = p->bad = 0; }
-// The driver's refresh period. One within 1 % of the last is the same panel mode (the driver's own figure wanders by 0.01-0.02 Hz); another starts over
-static inline void vkpanel_seed(vkpanel *p, uint64_t refresh_ns) {
+// Ignore driver estimates of the same mode. FG profiles allow 2% so nominal 120 Hz
+// and the measured ~118.4 Hz do not repeatedly reset timing on some handhelds.
+static inline int vkpanel_same_mode(uint64_t a, uint64_t b, unsigned tolerance_pct) {
+    return a && b && vkpn_absdiff(a, b) * 100 < b * tolerance_pct;
+}
+static inline void vkpanel_seed_with_tolerance(vkpanel *p, uint64_t refresh_ns, unsigned tolerance_pct) {
     if (refresh_ns < VKPN_MIN_NS || refresh_ns > VKPN_MAX_NS) { if (p->seed) { p->seed = 0; vkpanel_reset(p, 0); } return; }
-    if (p->seed && vkpn_absdiff(p->seed, refresh_ns) * 100 < p->seed) return;
+    if (vkpanel_same_mode(refresh_ns, p->seed, tolerance_pct)) return;
     p->seed = refresh_ns; vkpanel_reset(p, 0);
+}
+static inline void vkpanel_seed(vkpanel *p, uint64_t refresh_ns) {
+    vkpanel_seed_with_tolerance(p, refresh_ns, 1);
 }
 // One actual present time, in the order the display reports them. Intervals between presents are whole numbers of refreshes (a game frame held for two, a refresh
 // with no new image), so each interval is divided by the count the current period gives it, and the estimate is a block's span over its refreshes.

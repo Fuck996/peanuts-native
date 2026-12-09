@@ -108,6 +108,21 @@ int main(void) {
     t = run(&p, t, THOR / 2, 400, &lost);
     CHECK(!lost && vkpn_absdiff(p.period, THOR / 2) < 500, "120 Hz: %llu", (unsigned long long)p.period);
 
+    // The nominal/measured oscillation in the 120 Hz mode must not reset
+    // an opted-in FG grid; a switch to 60 Hz still invalidates it.
+    vkpanel fg = {0};
+    vkpanel_seed_with_tolerance(&fg, 8333333, 2);
+    run(&fg, 1000000000, 8445946, 100, NULL);
+    uint64_t fg_period = fg.period;
+    uint64_t fg_phase = fg.last;
+    CHECK(fg_period != 0, "FG at off-nominal 120 Hz has a measured period");
+    for (int i = 0; i < 8; i++) {
+        vkpanel_seed_with_tolerance(&fg, i % 2 ? 8333333 : 8445946, 2);
+        CHECK(fg.period == fg_period && fg.last == fg_phase, "FG keeps the 120 Hz estimate across nominal readings");
+    }
+    vkpanel_seed_with_tolerance(&fg, SIXTY, 2);
+    CHECK(!fg.period && !fg.last && fg.seed == SIXTY, "FG invalidates the old grid on a real mode change");
+
     // a period that moves by 0.8 % passes each reading but not the block: dropped, then measured again
     vkpanel q = {0}; vkpanel_seed(&q, SIXTY); lost = 0;
     t = run(&q, 1000000000, THOR, 400, &lost);
