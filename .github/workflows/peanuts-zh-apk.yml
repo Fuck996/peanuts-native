@@ -164,6 +164,7 @@ jobs:
           import io, json, re, sys, zipfile
           from pathlib import Path
 
+          sys.path.insert(0, str(Path("peanuts/scripts")))
           ids = re.findall(r"(?m)^[0-9A-F]{16}$", Path("peanuts/release-titles.txt").read_text())
           assert len(ids) == len(set(ids)) and ids, "Missing or duplicate Peanuts release titles"
           assert "010019D01D736000" in ids and "010019D01D736001" not in ids
@@ -176,7 +177,9 @@ jobs:
               games = json.loads(apk.read("res/raw/peanuts_games.json"))["games"]
               catalog_ids = [g["title_id"] for g in games]
               assert len(catalog_ids) == len(set(catalog_ids)), "Duplicate About catalog entries"
-              assert set(catalog_ids) == set(ids) - {"010019D01D736001"}, "About catalog differs from public release titles"
+              from games_catalog import build as public_game_catalog
+              public_ids = {g["title_id"] for g in public_game_catalog()["games"]}
+              assert set(catalog_ids) == public_ids <= set(ids), "About catalog differs from public release titles"
               catalog = dict(zip(catalog_ids, games))
               for title, edition in {"0100C2A01A730000": "本篇", "010019D01D736000": "亚洲版"}.items():
                   assert edition in catalog[title]["name"], f"{title}: missing edition in About catalog"

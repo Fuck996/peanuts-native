@@ -889,3 +889,5 @@ Temp ▲%1$d°	温度 ▲%1$d°
 Bat	电池
 Displayed FPS	上屏帧率
 Game FPS	原生帧率
+Game %1$.0f FPS	游戏 %1$.0f FPS
+Brightness	亮度

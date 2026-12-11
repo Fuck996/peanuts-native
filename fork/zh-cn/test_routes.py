@@ -63,6 +63,8 @@ class Routes(unittest.TestCase):
         self.assertIn('L10n.format("%s, %d DLC.',dialog)
         shader=(JAVA/'dev/nxnative/android/GameSettings.java').read_text()
         self.assertIn('L10n.format("Optional: the game plays as it does now.',shader)
+        self.assertIn('setSingleChoiceItems(names, filling(a, g)', shader)
+        self.assertIn('DisplayZh.set((TextView) v, labels[position]); v.setEnabled(enabled[position])', shader)
     def test_game_menu_and_stats_settings_text(self):
         menu=(JAVA/'dev/peanuts/ingame/GameMenu.java').read_text()
         self.assertIn('DisplayZh.set(t, it.title)', menu)
@@ -70,8 +72,8 @@ class Routes(unittest.TestCase):
         stats=(JAVA/'dev/peanuts/ui/StatsView.java').read_text()
         for source in ('names[i]', 'labels[i]', 'label'):
             self.assertIn(f'DisplayZh.set(b, {source});', stats)
-        self.assertIn('L10n.format("Brightness %1$d %%", PeanutsPrefs.statsBrightness(getContext()))', stats)
-        self.assertIn('L10n.format("Brightness %1$d %%", p + 30)', stats)
+        self.assertIn('PUi.text(c, L10n.tr("Brightness")', stats)
+        self.assertIn('L10n.format("Game %1$.0f FPS", rate)', stats)
         self.assertIn('pick.accept(k)', stats)
         self.assertIn('fps.set(displayed >= 0 ? displayed : rate);', stats)
         self.assertIn('DisplayZh.set(fpsSource, displayed >= 0 ? "Displayed FPS" : "Game FPS");', stats)

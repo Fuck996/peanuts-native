@@ -305,8 +305,8 @@ def apply():
         ('b.setText(labels[i]);', D+'.set(b, labels[i]);'),
         ('b.setText(label);', D+'.set(b, label);'),
         ('new String[] {"Last 30 s", "Live"}', 'new String[] {"Last 30 s", "Real time"}'),
-        ('"Brightness " + PeanutsPrefs.statsBrightness(getContext()) + " %"', L+'.format("Brightness %1$d %%", PeanutsPrefs.statsBrightness(getContext()))'),
-        ('"Brightness " + (p + 30) + " %"', L+'.format("Brightness %1$d %%", p + 30)'),
+        ('PUi.text(c, "Brightness", 16', 'PUi.text(c, '+L+'.tr("Brightness"), 16'),
+        ('String.format(Locale.ROOT, "game %.0f fps", rate)', L+'.format("Game %1$.0f FPS", rate)'),
         ('R.drawable.ic_back, backLabel,', 'R.drawable.ic_back, '+L+'.tr(backLabel),'),
         ('modeText.setText((mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +', 'modeText.setText('+L+'.tr(mode == 1 ? "Docked" : mode == 0 ? "Handheld" : "Live") +'),
         ('modeText.setText((m == 0 ? "Docked" : "Handheld") +', 'modeText.setText('+L+'.tr(m == 0 ? "Docked" : "Handheld") +'),
@@ -316,6 +316,8 @@ def apply():
         ('thrText.setText(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")', D+'.set(thrText, now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")'),
     ])
     hook(base+'dev/nxnative/android/GameSettings.java', [
+        ('setSingleChoiceItems(L10n.items(names), filling(a, g)', 'setSingleChoiceItems(names, filling(a, g)'),
+        ('v.setEnabled(enabled[position]); v.setAlpha', 'if (v instanceof TextView) '+D+'.set((TextView) v, labels[position]); v.setEnabled(enabled[position]); v.setAlpha'),
         ('"Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " makes shaders with an updated translator. "',
          L+'.format("Optional: the game plays as it does now. This version of %s makes shaders with an updated translator.", a.getString(R.string.app_name)) + " "'),
         ('+ "Updating makes this game\'s shaders again on the phone, which can take a long time for a big game: keep the phone charging."',

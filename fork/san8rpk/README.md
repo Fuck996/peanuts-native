@@ -11,9 +11,9 @@ program. No game executable, ROM, shader binary, or key is in the repo.
 
 The direct importer stages the independent PK program's executable files alongside
 program 0. In-process and normal paired code packing passed locally for the real
-game. The launcher handles the original game's program switch in a fresh Android
-game process, validates both pack identities/builds and forwards the bounded
-one-shot parameter; do not launch PK directly. Local Java/NDK compile checks pass.
+game. The upstream Android program handoff starts a fresh game process and forwards the
+one-shot parameter. The fork resolves the internal PK pack only for the base
+card and checks its program identity and build; enter PK from the game. Local Java/NDK compile checks pass.
 Android device execution, actual shader library creation and program switching
 are not yet verified; label as experimental. The APK build includes the internal
 program's profile but only one Asia catalog entry. Program 0 alone no longer

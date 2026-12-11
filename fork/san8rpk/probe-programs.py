@@ -9,30 +9,23 @@ def patch(name, old, new):
     if s.count(old) != 1:
         raise SystemExit(f"program metadata anchor changed: {name}")
     p.write_text(s.replace(old,new,1),encoding="utf-8")
-patch("nx_internal.h", "    char name[256], publisher[256];", """    char name[256], publisher[256];
-    unsigned program_indices; // bit 0/1: metadata records present for these program indices
-    char program1[33], control1[33];
-    uint8_t program1_sha[32], control1_sha[32];
-    uint64_t program1_size, control1_size;""")
-patch("nximport.h", "    char publisher[256];", """    char publisher[256];
-    unsigned program_indices;""")
-patch("nx_nca.c", "            const uint8_t *r = b + ro; int ct = r[0x36];", """            const uint8_t *r = b + ro; int ct = r[0x36];
-            // The last byte is the content record's program index.
-            // Record the presence only; do not change the downstream selection or launch yet.
-            if (ct == 1 && r[0x37] < 2) t.program_indices |= 1u << r[0x37];""")
-patch("nx_nca.c", "            if (ct == 1 && !t.program[0])", """            if (r[0x37] == 1 && ct == 1) {
-                hexid(t.program1, r + 0x20); memcpy(t.program1_sha, r, 32); t.program1_size = sz;
+patch("nx_internal.h", "    char name[256], publisher[256];",
+      "    char name[256], publisher[256];\n    char program1[33], control1[33]; // direct-mode Asian SAN8R peer")
+patch("nx_nca.c", "            // a multi-program application (Hotline Miami Collection:", """            // SAN8R direct mode needs the secondary executable alongside the selected program.
+            if (t.app_id == 0x010019D01D736000ULL && t.kind != 2 && r[0x37] == 1) {
+                if (ct == 1 && !t.program1[0]) hexid(t.program1, r + 0x20);
+                if (ct == 3 && !t.control1[0]) hexid(t.control1, r + 0x20);
             }
-            if (r[0x37] == 1 && ct == 3) {
-                hexid(t.control1, r + 0x20); memcpy(t.control1_sha, r, 32); t.control1_size = sz;
-            }
-            if (ct == 1 && (!t.program[0] || r[0x37] == 0))""")
-patch("nx_nca.c", "else if (ct == 3 && !t.control[0])", "else if (ct == 3 && (!t.control[0] || r[0x37] == 0))")
+            // a multi-program application (Hotline Miami Collection:""")
 # Reuse the already validated direct importer and its atomic staging directory.
 patch("nx_direct.c", "    // Control NACP (optional: display version and supported languages)", """    // When the selected application carries program index 1, preserve its
     // separate executable tree. The main title remains program 0; this is
     // not a direct launch path or an add-on entitlement decision.
-    const NxTitle *second = upd && upd->program1[0] ? upd : base && base->program1[0] ? base : NULL;
+    const NxTitle *second = NULL;
+    if (base_tid == 0x010019D01D736000ULL) {
+        if (upd && upd->program1[0]) second = upd;
+        else if (base && base->program1[0]) second = base;
+    }
     if (second) {
         NxNca p1; memset(&p1, 0, sizeof p1);
         if (open_direct_nca(&p1, second, second->program1, "secondary program")) goto fail;
@@ -66,8 +59,8 @@ patch("nx_direct.c", "    // Control NACP (optional: display version and support
 patch("nx_direct.c", '        fprintf(mf, "version\\t%u\\n", ver);',
       '        fprintf(mf, "version\\t%u\\n", ver);\n'
       '        if (base_tid == 0x010019D01D736000ULL) fprintf(mf, "san8r_programs\\t%d\\n", second ? 2 : 1);')
-# NUP retains only program 0. Refuse conversion only when an included Asian SAN8R
-# content record actually carries program 1. Do not infer this from the title ID.
+# This fork stages the paired SAN8R shared RomFS build from direct input.
+# A solo build may use the normal NUP path.
 patch("nximport.c", "    // compressed inputs: where solid NCZs are unpacked", """    const int san8r_asia = base_tid == 0x010019D01D736000ULL;
     const char *san8r_direct = "Selected Asian SAN8R content includes program 1; use the original uncompressed NSP/XCI in direct mode to keep both programs";
     if (san8r_asia && base && base->program1[0]) NX_FAIL("%s", san8r_direct);
@@ -77,8 +70,6 @@ patch("nximport.c",
       """vers[nv++] = t->version;
               if (san8r_asia && t->program1[0]) { nx_err("%s", san8r_direct); bad = 1; }
               else if (job_ncz_bytes(t, t->program, &sum)) bad = 1;""")
-patch("nximport.c", "    o->kind = t->kind; o->version = t->version;", "    o->kind = t->kind; o->version = t->version; o->program_indices = t->program_indices;")
-patch("nximport_cli.c", '            for (int i = 0; i < n && i < 32; i++) printf("  size', '            for (int i = 0; i < n && i < 32; i++) printf("  program-indices %s  mask %u\\n", info[i].title_id, info[i].program_indices);\n            for (int i = 0; i < n && i < 32; i++) printf("  size')
 # The native regression uses only synthetic fixture data and mock keys already
 # provided by the upstream importer tests.
 patch("tests/nsp_fixture.h",
