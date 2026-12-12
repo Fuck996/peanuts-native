@@ -9,6 +9,10 @@ When updating upstream, merge upstream into the branch without merging generated
 Java files. The overlay fails if core hooks cannot be found; review the hook script
 when upstream changes those boundaries.
 
+The experimental SAN13PK overlay in `san13pk/` targets Asian title
+`0100A9700F27A000`, update 1.2.1 (v196608). It uses the generic host and
+a single program, including when an XCI also carries the add-on.
+
 The San14PK profile lives separately in `san14pk/` and is optional. It targets
 Chinese title 0100CD4012DCA000, update 1.1.1 (v786432). This is an experimental
 import and requires device testing. Its apply script builds the catalogs on top
@@ -43,5 +47,6 @@ python fork/zh-cn/test_catalog.py
 python fork/zh-cn/test_routes.py
 python fork/san14pk/apply.py
 python fork/san8r/apply.py
+python fork/san13pk/apply.py
 sh peanuts/scripts/check-profiles.sh $(cat peanuts/release-titles.txt)
 ```

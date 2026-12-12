@@ -75,6 +75,7 @@ jobs:
           python fork/fixes/test_localized_title.py
           python fork/san8rpk/apply.py
           python fork/san8rpk/test_program_layout.py
+          python fork/san13pk/apply.py
           cmake -S dm/peanuts/import -B "$RUNNER_TEMP/title-metadata-tests" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/title-metadata-tests" --target nup_meta_test direct_test -j 2
           "$RUNNER_TEMP/title-metadata-tests/nup_meta_test"
