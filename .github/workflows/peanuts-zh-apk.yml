@@ -170,8 +170,8 @@ jobs:
             exit 1
           fi
           python peanuts/scripts/check-apk-holes.py "$apk"
-          python - "$apk" <<'PY'
-          import io, json, re, sys, zipfile
+          python - "$apk" "$tools/aapt2" <<'PY'
+          import io, json, re, subprocess, sys, zipfile
           from pathlib import Path
 
           sys.path.insert(0, str(Path("peanuts/scripts")))
@@ -183,14 +183,19 @@ jobs:
 
           with zipfile.ZipFile(sys.argv[1]) as apk:
               entries = set(apk.namelist())
-              # The user-facing About list is a JSON resource, not the DEX profile tables.
-              games = json.loads(apk.read("res/raw/peanuts_games.json"))["games"]
+              # Release optimization shortens ZIP paths. Resolve the same raw resource as GameCatalog.
+              resources = subprocess.check_output([sys.argv[2], "dump", "resources", sys.argv[1]], text=True)
+              paths = re.findall(r"(?m)^\s*resource 0x[0-9a-fA-F]+ raw/peanuts_games\s*\n\s*\(\) \(file\) (\S+)", resources)
+              assert len(paths) == 1 and paths[0] in entries, "Missing or ambiguous raw/peanuts_games"
+              games = json.loads(apk.read(paths[0]))["games"]
               catalog_ids = [g["title_id"] for g in games]
               assert len(catalog_ids) == len(set(catalog_ids)), "Duplicate About catalog entries"
               from games_catalog import build as public_game_catalog
               public_ids = {g["title_id"] for g in public_game_catalog()["games"]}
               assert set(catalog_ids) == public_ids <= set(ids), "About catalog differs from public release titles"
               catalog = dict(zip(catalog_ids, games))
+              assert any(b["number"] == 196608 and b["display"] == "1.2.1"
+                         for b in catalog["0100A9700F27A000"]["builds"]), "Missing SAN13PK 1.2.1"
               for title, edition in {"0100C2A01A730000": "本篇", "010019D01D736000": "亚洲版"}.items():
                   assert edition in catalog[title]["name"], f"{title}: missing edition in About catalog"
                   assert any(b["number"] == 851968 and b["display"] == "1.1.3"
