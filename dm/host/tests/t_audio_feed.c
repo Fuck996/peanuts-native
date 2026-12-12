@@ -18,7 +18,8 @@ void *dm_bigstack_caller(void *ra) { return ra; }
 #include <time.h>
 __thread _Atomic int dm_host_work;
 uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
-void *objmap_get(const void *k) { (void)k; return NULL; }
+static aout A;
+void *objmap_get(const void *k) { return k == &A ? &A : NULL; }
 void objmap_put(const void *k, void *v) { (void)k; (void)v; }
 void *objmap_del(const void *k) { (void)k; return NULL; }
 void hle_signal_system_event(void *g) { (void)g; }
@@ -59,7 +60,7 @@ aaudio_result_t AAudioStream_waitForStateChange(AAudioStream *s, aaudio_stream_s
 enum { NB = 3, BF = 256, BURST = 960 };
 static int16_t pcm[NB][BF * 6];
 static gbuf blk[NB];
-static aout A; static struct aa_out O;
+static struct aa_out O;
 static _Atomic int game_run;
 static void *game(void *p) {   // as the game's audio thread: a released block goes straight back to the pending queue
     (void)p;
@@ -95,7 +96,30 @@ static unsigned run(int feed, int *bad_samples) {
     aa_feed_stop(&O); atomic_store(&game_run, 0); pthread_join(g, NULL); free(O.ring);
     return (unsigned)atomic_load(&A.under_n);
 }
+static void played_samples(void) {
+    int16_t out[BURST * 2];
+    setup(0);
+    assert(h_au_PlayedSamples(&A) == 0);
+    aa_render(NULL, &O, out, 96);
+    assert(h_au_PlayedSamples(&A) == 96);   // part of a six-channel block, downmixed to stereo
+    aa_render(NULL, &O, out, BURST);
+    assert(h_au_PlayedSamples(&A) == NB * BF);   // short input, the tail is silence
+    aa_render(NULL, &O, out, BURST);
+    assert(h_au_PlayedSamples(&A) == NB * BF);
+
+    setup(1);
+    O.fon = 1;   // fill the ring synchronously, without a feeder thread
+    assert(pull_device_x(&A, (uint8_t *)O.ring, 4 * BF, 0) == 4 * BF);
+    atomic_store(&O.rt, BF);
+    assert(h_au_PlayedSamples(&A) == 0);
+    aa_render(NULL, &O, out, 96);
+    assert(h_au_PlayedSamples(&A) == 96);
+    aa_render(NULL, &O, out, BURST);
+    assert(h_au_PlayedSamples(&A) == BF);
+    free(O.ring);
+}
 int main(void) {
+    played_samples();
     // one callback, no ring: a 6-channel block reaches the stereo device whole and in order (the frame stride is the guest's 12 bytes, the device's 4), the rest is silence
     setup(0); int16_t out[BURST * 2]; memset(out, 0x55, sizeof out);
     aa_render(NULL, &O, out, BURST);
