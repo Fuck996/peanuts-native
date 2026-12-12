@@ -1,11 +1,12 @@
 # Build and verify an APK for the Chinese fork. Release publication is a separate step.
-name: Peanuts Native zh-CN test APK
+name: Peanuts Native zh-CN signed APK
 
 on:
   push:
     branches: [experimental/0.1.8-san14pk-zh]
     paths:
       - '.github/workflows/peanuts-zh-apk.yml'
+      - 'android/app/build.gradle'
       - 'fork/**'
   workflow_dispatch:
 
@@ -87,7 +88,7 @@ jobs:
           sh peanuts/scripts/check-profiles.sh "${game_ids[@]}"
           zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/peanuts-stage" all
 
-      - name: Assemble Peanuts Native test APK
+      - name: Assemble Peanuts Native release APK
         id: assemble
         shell: bash
         working-directory: android/app
@@ -107,9 +108,13 @@ jobs:
           nx_games="$(grep -E '^[0-9A-F]{16}$' ../../peanuts/release-titles.txt | paste -sd , -)"
           [[ -n "$nx_games" ]]
           nx_games="$nx_games,010019D01D736001"
-          ./gradlew --no-daemon -PnxApp=peanuts -PnxAppId=peanutszh "-PnxGames=$nx_games" \
+          ./gradlew --no-daemon -PnxApp=peanuts -PnxAppId=peanutszh -PnxRelease=true "-PnxGames=$nx_games" \
             "-PnxVersion=$version" "-PnxVersionCode=$version_code" \
             "-PnxLabel=Peanuts Native" "-PnxPackStage=$RUNNER_TEMP/peanuts-stage/stage" apk
+          config=build/generated/source/buildConfig/release/dev/nxnative/android/BuildConfig.java
+          grep -F 'boolean NX_RELEASE = true;' "$config"
+          grep -F "NX_PEANUTS_ID = \"peanuts-native-$version\";" "$config"
+          mv "out/peanuts-native-$version.apk" "$RUNNER_TEMP/peanuts-unsigned.apk"
           printf 'version=%s\nversion_code=%s\n' "$version" "$version_code" >> "$GITHUB_OUTPUT"
 
       # Signing is a separate final step; Gradle and the build dependencies are never passed the key.
@@ -137,7 +142,7 @@ jobs:
             --ks-pass env:PN_ZH_KEYSTORE_PASSWORD --key-pass env:PN_ZH_KEYSTORE_PASSWORD \
             --alignment-preserved true \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
-            --out "$RUNNER_TEMP/peanuts-fixed.apk" android/app/out/nxnative-android-peanuts.apk
+            --out "$RUNNER_TEMP/peanuts-fixed.apk" "$RUNNER_TEMP/peanuts-unsigned.apk"
 
       - name: Verify package, signing, and bundled packer
         id: verify
@@ -160,6 +165,10 @@ jobs:
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/peanuts-badging.txt"
           grep -F "package: name='dev.nxnative.android.peanutszh' versionCode='$PN_VERSION_CODE' versionName='$PN_VERSION'" "$RUNNER_TEMP/peanuts-badging.txt"
           grep -Fx "application-label:'Peanuts Native'" "$RUNNER_TEMP/peanuts-badging.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/peanuts-badging.txt"; then
+            echo '::error::The release APK is debuggable.'
+            exit 1
+          fi
           python peanuts/scripts/check-apk-holes.py "$apk"
           python - "$apk" <<'PY'
           import io, json, re, sys, zipfile

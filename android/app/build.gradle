@@ -38,8 +38,11 @@ if (nxVersionCode == null) {
         nxVersionCode = (x * 10000000 + y * 100000 + z * 100 + w) as int
     }
 }
+// The zh-CN workflow signs its unsigned release after Gradle and uses the bundled prewarm inputs.
+// Other releases still require the upstream signing environment and private seeds.
+def nxUpstreamRelease = nxRelease && providers.gradleProperty('nxAppId').orNull != 'peanutszh'
 def signStore = System.getenv('NX_SIGN_STORE'), signAlias = System.getenv('NX_SIGN_ALIAS'), signPass = System.getenv('NX_SIGN_PASS')
-if (nxRelease && !(signStore && signAlias && signPass && new File(signStore).isFile()))
+if (nxUpstreamRelease && !(signStore && signAlias && signPass && new File(signStore).isFile()))
     throw new GradleException('nxRelease needs the release key: NX_SIGN_STORE (an existing keystore), NX_SIGN_ALIAS and NX_SIGN_PASS')
 // PEANUTS begin: Android 12 support (upstream v0.3.41's -PnxMinSdk switch, groundwork there): the APK's minSdk is 31 (Android 12/12L) by default here, where
 // upstream keeps 33. -PnxMinSdk=32 or 33 raises it again; only 31..33 are accepted. The launcher runs on 31/32 (every API 33 call has a SDK_INT guard, lint's
@@ -533,14 +536,15 @@ android {
         debug { manifest.srcFile 'src/ondevice/AndroidManifest.xml' }
     }
     signingConfigs {
-        if (nxRelease) live { storeFile file(signStore); storePassword signPass; keyAlias signAlias; keyPassword signPass }
+        if (nxUpstreamRelease) live { storeFile file(signStore); storePassword signPass; keyAlias signAlias; keyPassword signPass }
     }
     buildTypes {
         debug { jniDebuggable true }
         release {
             minifyEnabled false
             debuggable !nxRelease       // bring-up builds: run-as and the app's files stay reachable over adb; the release is not debuggable
-            signingConfig nxRelease ? signingConfigs.live : signingConfigs.debug
+            if (!nxRelease) signingConfig signingConfigs.debug
+            else if (nxUpstreamRelease) signingConfig signingConfigs.live
         }
     }
     externalNativeBuild {
@@ -831,7 +835,7 @@ if (nxGenericHost) {
             [(title): seed]
         }
         inputs.file(manifest)
-        inputs.property('requireReleaseSeeds', nxRelease || !seedDir.isEmpty())
+        inputs.property('requireReleaseSeeds', nxUpstreamRelease || !seedDir.isEmpty())
         inputs.files(releaseSeeds.values().findAll { it.isFile() })
         outputs.dir(genDir)
         doLast {
@@ -856,7 +860,7 @@ if (nxGenericHost) {
                     def digest = java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
                     if (digest != expectedSeeds[g]) throw new GradleException("Prewarm seed for $g has SHA-256 $digest, expected ${expectedSeeds[g]}")
                     output.bytes = bytes
-                } else if (seed != null && (nxRelease || seedDir)) {
+                } else if (seed != null && (nxUpstreamRelease || seedDir)) {
                     throw new GradleException("Missing release prewarm seed for $g. Set PN_PREWARM_SEEDS to the folder containing ${g}.seed")
                 } else {
                     run(['seed', g, output.path])
