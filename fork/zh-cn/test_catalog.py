@@ -73,6 +73,11 @@ public final class CatalogSmoke {
             if (!"亮度 70 %".equals(L10n.format("Brightness %1$d %%", 70))) throw new AssertionError("Brightness");
             if (!"完整".equals(L10n.tr("Full")) || !"实时".equals(L10n.tr("Real time")) ||
                     !"像素位移".equals(L10n.tr("Pixel shifter"))) throw new AssertionError("Stats settings");
+            if (!"本次游玩报告".equals(L10n.tr("Session report"))) throw new AssertionError("Pause menu report");
+            if (!"卡顿 6 次".equals(L10n.format("%1$d stutters", 6))) throw new AssertionError("Stutter count");
+            if (!"1% 低帧率 28".equals(L10n.format("1%% low %1$.0f", 28.0))) throw new AssertionError("Low FPS format");
+            if (!"当前：正在生成插帧。".equals(L10n.tr("Now: generating"))) throw new AssertionError("Raw LSFG state");
+            if (!"不透明度 75%".equals(L10n.format("Opacity %1$d %%", 75))) throw new AssertionError("Control opacity");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
             CharSequence[] display = L10n.items(original);

@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse, json, re, shutil
 
 from community import apply_community
+from pause_menu import localize_pause_menu
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -237,6 +238,7 @@ def apply():
             t=t.replace('name.setText(title);',f'{D}.set(name, title);').replace('val.setText(names[i] +',f'val.setText({L}.tr(names[i]) +')
             t=t.replace('t.setText(title);', f'{D}.set(t, title);').replace('b.setText(names[i]);', f'{D}.set(b, names[i]);').replace('name.setText("Items");', f'{D}.set(name, "Items");')
             t=t.replace('.setTitle(title)',f'.setTitle({L}.tr(title))').replace('.setNegativeButton("Cancel",',f'.setNegativeButton({L}.tr("Cancel"),')
+        t = localize_pause_menu(t, p.name, replace_exact)
         # A fully qualified expression can be shadowed by a local variable named
         # "dev" (e.g. AdvancedPage and UserSaves). Import the adapter types instead.
         imports = []

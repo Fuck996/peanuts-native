@@ -887,7 +887,189 @@ Temp ▲%1$d°	温度 ▲%1$d°
 %1$dh%2$02d	%1$d 小时 %2$02d 分
 %1$dm	%1$d 分钟
 Bat	电池
-Displayed FPS	上屏帧率
-Game FPS	原生帧率
+Displayed FPS	窗口呈现帧率
+Game FPS	游戏帧率
 Game %1$.0f FPS	游戏 %1$.0f FPS
 Brightness	亮度
+Battery target	续航目标
+Play for	计划游玩时长
+No goal	不限时长
+Battery target sets the frame rate cap, as Performance does, and keeps it for this game. With a time to play for, Peanuts moves the cap a step down or up every 30 seconds so the battery lasts, for this session.	续航目标会为此游戏保存帧率上限，与「性能」中的设置相同。设定游玩时长后，本次游玩中 Peanuts 每 30 秒会视剩余电量调整一档帧率上限。
+For this game, at once and at its next starts. Off keeps the bottom screen black, which saves battery.	立即应用于此游戏，下次启动仍然有效。关闭后下屏保持黑屏，以节省电量。
+Save guard	存档保护
+Back up each time the game saves	每次保存时备份存档
+Smoother next start	下次启动更流畅
+Learn shaders while playing	游玩时记录着色器
+Session report	本次游玩报告
+THIS SESSION	本次游玩
+AVERAGE	平均游戏帧率
+POWER	功耗
+SOC	芯片温度
+PEAK	峰值温度
+%1$d peanuts cracked	已获得 %1$d 个 Peanuts
+1%% low %1$.0f	1%% 低帧率 %1$.0f
+%1$.1f W average	平均 %1$.1f W
+%1$s left	剩余 %1$s
+peak %1$d	峰值 %1$d °C
+%1$.1f Wh used	已用 %1$.1f Wh
+%1$d stutter	卡顿 %1$d 次
+%1$d stutters	卡顿 %1$d 次
+GPU driver: %1$s	GPU 驱动：%1$s
+Settings: %1$s	设置：%1$s
+Peanuts session report	Peanuts 游玩报告
+Export the session report	导出游玩报告
+Share the session report	分享游玩报告
+The report could not be written. Try again in a moment.	无法写入报告，请稍后重试。
+No app on this device takes it.	此设备上没有可处理此操作的应用。
+On. The last backup did not finish: %1$s	已开启。上次备份未完成：%1$s
+Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.	已关闭。最近 10 份自动备份仍可在游戏页面的「恢复存档」中读取。
+On. Nothing backed up yet: the game has not saved since.	已开启。游戏尚未保存，因此还没有备份。
+On. %1$d backup this session, the last one %2$s.	已开启。本次备份 %1$d 次，上次备份于%2$s。
+On. %1$d backups this session, the last one %2$s.	已开启。本次备份 %1$d 次，上次备份于%2$s。
+just now	刚刚
+%1$d min ago	%1$d 分钟前
+This session: %1$s. Not available for this game yet.	本次游玩%1$s。此游戏暂不支持着色器记录。
+This session: %1$s. On: the shaders this game uses are made before its next start, so it stutters less.	本次游玩%1$s。开启后，下次启动前会预先生成此游戏使用的着色器，以减少卡顿。
+This session: %1$s, %2$d shaders learned.	本次游玩%1$s，已记录 %2$d 个着色器。
+This session: %1$s.	本次游玩%1$s。
+%1$d are ready for the next start.	已有 %1$d 个可供下次启动使用。
+Charging.	正在充电。
+Now %1$.1f W, about %2$s left.	当前功耗 %1$.1f W，预计还可游玩 %2$s。
+Now %1$.1f W.	当前功耗 %1$.1f W。
+About %1$s left.	预计还可游玩 %1$s。
+the game's own rate	游戏原有帧率
+the game's own frame rate	游戏原有帧率
+%1$d fps cap	帧率上限 %1$d FPS
+play for %1$s	计划游玩 %1$s
+learning shaders	记录着色器
+The time to play for is over; the cap stays at %1$s.	已达到计划时长，帧率上限仍为 %1$s。
+To last another %1$s, Peanuts holds %2$s.	为继续游玩 %1$s，Peanuts 将帧率上限维持在 %2$s。
+Frame rate cap: %1$s.	帧率上限：%1$s。
+This game changes its frame rate only at its next start, so there is nothing to move now.	此游戏要到下次启动时才会应用帧率变更。
+This game runs only at its own frame rate, so there is nothing to move.	此游戏只能以原有帧率运行，无法实时调整。
+Players	玩家
+Playing with you	正在一起游玩的玩家
+Open the game's local play to see players here.	在游戏中开启本地联机，即可在此查看玩家。
+You closed the room.	你已关闭房间。
+The room closed.	房间已关闭。
+Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?	与房间的连接已断开。请确认房主的屏幕亮着，且双方连接同一 Wi-Fi。
+Local play ended.	本地联机已结束。
+In your room	你的房间
+In the room	当前房间
+Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	移除玩家会断开其游戏连接。被移除的玩家可以重新加入。
+To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	请通过游戏内菜单离开房间。房主结束游戏时，所有玩家都会离开房间。
+Joined just now	刚刚加入
+Ready for local play	可以本地联机
+Create or join a room in the game's local play.	在游戏的本地联机菜单中创建或加入房间。
+For a room the list does not show	用于加入列表中未显示的房间
+Everyone needs the same Wi-Fi. If a room does not show up, a phone's hotspot works.	所有玩家需连接同一 Wi-Fi。若看不到房间，可以改用手机热点。
+Your room code. Others type it under Join a room.	这是你的房间代码。其他玩家可在「加入房间」中输入。
+Online with Nextendo	通过 Nextendo 联机
+Online play is off for this start	本次启动未开启在线联机
+Playing with your Nextendo account	正在使用你的 Nextendo 账号游玩
+No flag beside your name	姓名旁未显示旗帜
+Restart online	重启游戏以联机
+Online works now. Restart the game to go online: progress since the last save is lost.	现在可以联机。重启游戏后即可联网，上次存档后的进度会丢失。
+Sign in under Settings, Users, then come back and restart the game.	请先在「设置 → 用户」中登录，再返回并重启游戏。
+Not connected yet	尚未连接
+Pick Online in the game's menu to connect.	在游戏菜单中选择在线联机即可连接。
+Connected to Nextendo Network.	已连接 Nextendo Network。
+Playing online on Nextendo Network.	正在通过 Nextendo Network 联机。
+No answer	无响应
+Nextendo didn't answer. Check the internet connection, then try again in the game.	Nextendo 未响应。请检查网络连接，再在游戏中重试。
+Layout	布局
+Quick menu	快捷菜单
+Home or Back opens the game menu at the left, held the quick menu at the right.	按主页键或返回键在左侧打开游戏菜单，长按则在右侧打开快捷菜单。
+Home or Back opens one menu at the right with Game first; held, on the tab shown last.	按主页键或返回键在右侧打开合并菜单，默认显示「游戏」，长按则显示上次使用的页面。
+Home or Back opens one menu on the bottom screen, and the game stays in full view on top.	按主页键或返回键在下屏打开合并菜单，上屏保持完整游戏画面。
+Now: adding frames.	当前：正在生成插帧。
+Now: waiting for a steady frame rate.	当前：等待游戏帧率稳定。
+Now: off.	当前：帧生成已关闭。
+Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.	当前：缺少 Lossless.dll。请在「设置 → 图形 → 帧生成」中导入。
+Now: this phone's GPU cannot run it.	当前：此设备的 GPU 不支持帧生成。
+Now: could not start. Share log has the details.	当前：无法启动帧生成，可通过「分享日志」查看详情。
+Now: not in this version of the app.	当前：此版本不支持帧生成。
+Now: your Lossless.dll could not be read. Pick it again in Settings.	当前：无法读取 Lossless.dll。请在设置中重新导入。
+Now: not running yet.	当前：帧生成尚未运行。
+Now: paused. At %1$s Hz the screen has no room for extra frames.	当前：帧生成已暂停。屏幕刷新率为 %1$s Hz，没有插入额外帧的空间。
+%1$s's room	%1$s 的房间
+%1$d of %2$d	%1$d / %2$d
+this player	这名玩家
+The player	该玩家
+the player	该玩家
+Remove %1$s from the room?	要将 %1$s 移出房间吗？
+%1$s was removed from the room.	%1$s 已被移出房间。
+%1$s already left the room.	%1$s 已经离开房间。
+Couldn't remove %1$s. They are still in the room. Try again.	未能移除 %1$s。该玩家仍在房间内，请重试。
+Joined %1$d min ago	%1$d 分钟前加入
+Joined 1 hour ago	1 小时前加入
+Joined %1$d hours ago	%1$d 小时前加入
+%1$s players. Room code %2$s	玩家 %1$s。房间代码：%2$s
+%1$s players.	玩家 %1$s。
+Now: generating	当前：正在生成插帧。
+Now: on, waiting for a steady frame rate	当前：等待游戏帧率稳定。
+Now: off	当前：帧生成已关闭。
+For this game. Settings › Controls › On-screen controller sets them for every game.	这里的设置仅用于此游戏。通用设置在「设置 → 操作 → 屏幕虚拟按键」中。
+Opacity %1$d %%	不透明度 %1$d%%
+Size %1$d %%	大小 %1$d%%
+%1$s: %2$s	%1$s：%2$s
+%1$s (automatic)	%1$s（自动）
+Button mapping: %1$s, applies at the next start	按键映射：%1$s，下次启动时生效。
+It uses the layout for all games again.	将恢复使用适用于所有游戏的布局。
+Its own settings and layout	独立设置和布局
+Its own settings	独立设置
+Its own layout	独立布局
+As for all games	使用通用设置
+%1$s: its own settings	%1$s 的独立设置
+This game's own settings	此游戏的独立设置
+On-screen controller	屏幕虚拟按键
+Tap the preview to edit and try the controls full screen.	点按预览，在全屏下编辑和试用虚拟按键。
+Edit layout	编辑布局
+For all games. A game's own layout is edited in the game.	适用于所有游戏。请在游戏内编辑该游戏的独立布局。
+This game's own layout. Its first change starts from the layout for all games.	此游戏的独立布局。首次编辑会从通用布局开始。
+Games with their own layout	使用独立布局的游戏
+Buttons shown	显示的按键
+Hide after no touch	无触摸时自动隐藏
+Fit to screen	适应屏幕
+Shrinks the controls on a short screen	屏幕较矮时缩小虚拟按键
+Spacing and offset	间距和偏移
+Landscape and portrait	横屏和竖屏
+Touch beside the buttons	触摸按键之外的区域
+Goes to the game's touch screen	将触摸传给游戏
+Left stick	左摇杆
+Right stick	右摇杆
+Floating	浮动
+Hidden	隐藏
+Swipe	滑动
+Floating: it comes to your thumb near it	浮动：在摇杆附近按下时，摇杆移到触点处
+Hidden: anywhere on its half, drawn under your thumb	隐藏：只在对应半屏按下时，于触点处显示摇杆
+Swipe: turns the camera as you swipe its half	滑动：在对应半屏滑动可转动视角
+Fixed: where it is drawn	固定：摇杆保持在显示的位置
+Use the settings for all games	使用通用设置
+Removes what is set here for this game; its own layout stays	清除此游戏的独立设置，保留独立布局
+Use the settings for all games?	要改用通用设置吗？
+Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).	将清除此页面为该游戏设置的选项，并改用通用设置。独立布局会保留，可在「编辑布局 → 重置」中恢复。
+Use them	使用通用设置
+Snap to grid	吸附到网格
+A moved control lands on the grid	移动按键时将其吸附到网格
+Grid size	网格大小
+Size, Opacity, Fit, Vibrate and Spacing back to the defaults; the layout stays	恢复大小、不透明度、屏幕适应、振动和间距，保留布局
+Reset the controls?	要重置虚拟按键设置吗？
+Size, Opacity, Fit to screen, Vibrate on press and Spacing and offset go back to their defaults, for every game. The layout, Show and the grid stay.	所有游戏的大小、不透明度、屏幕适应、按键振动、间距和偏移将恢复默认。保留布局、显示设置和网格。
+None yet. In a game, Edit layout changes that game's own layout first.	暂无。可在游戏内用「编辑布局」创建独立布局。
+Reset %1$s's layout?	要重置 %1$s 的布局吗？
+Start a game first	请先启动游戏
+The controls you moved in an earlier version move over to the new layout the first time a game runs, because the picture's place is known only there. Edit the layout after that.	首次运行游戏时会把旧版移动过的按键迁移到新布局，因为届时才能确定游戏画面的位置。迁移完成后即可编辑布局。
+After %1$d s. Tap the screen to bring it back	%1$d 秒后隐藏，点触屏幕可恢复
+Auto: hides when you use a controller, back when it disconnects	自动：使用手柄时隐藏，断开手柄后恢复
+On: also while you use a controller	开启：使用手柄时也显示
+Off: never shown	关闭：始终隐藏
+Preview of the on-screen controller	屏幕虚拟按键预览
+Spacing across	水平间距
+Spacing up and down	垂直间距
+Offset across	水平偏移
+Offset up and down	垂直偏移
+Closer	缩小间距
+Wider	增大间距
+No name	未命名
+Keep this screen on, or everyone leaves the room.	请保持屏幕亮起，否则所有玩家都会离开房间。
