@@ -974,10 +974,37 @@ def kt_shaders(d, label, out):
     if b'\x91\x68\x86\x19' in d: out.extend(glslc_shaders(d, label, need=False))
     if d[:4] == b'SARC' or b'BNSH\0\0\0\0' in d: scan_blob(d, label, out)
 
+def kt_zp1(d, expected):
+    """KTGL LINKDATA zp1 entries (DATA1.S13 and DATA1_2.S13). The fourth magic byte varies.
+    The chunk lengths include the compressed size word, but exclude 0x80 alignment.
+    A chunk as long as its output is stored verbatim, with no size word."""
+    if len(d) < 16 or d[:4] not in (b'zp1\0', b'zp1\2'): return None
+    size, block, count = struct.unpack_from('<III', d, 4)
+    if size != expected or not size or block not in (0x40000, 0x80000) or count != (size + block - 1) // block: return None
+    pos = (16 + 4 * count + 0x7ff) & ~0x7ff
+    if pos > len(d): return None
+    out = bytearray()
+    for i in range(count):
+        length, = struct.unpack_from('<I', d, 16 + i * 4)
+        want = min(block, size - len(out))
+        if not length or length > len(d) - pos: return None
+        if length == want:
+            out.extend(d[pos:pos + length])
+        else:
+            if length <= 4 or struct.unpack_from('<I', d, pos)[0] != length - 4: return None
+            stream = zlib.decompressobj()
+            try: part = stream.decompress(d[pos + 4:pos + length], want + 1)
+            except zlib.error: return None
+            if len(part) != want or not stream.eof or stream.unused_data: return None
+            out.extend(part)
+        pos += (length + 0x7f) & ~0x7f
+    return out
+
 def linkdata_index(path):
     """The index beside a LINKDATA archive, or None: Three Houses' DATA0.bin beside DATA1.bin, Pokemon Pokopia's LI_C0_R.IDX beside LD_C0_R.BIN (247 MB, 12,298 records, 700 GLSLC outputs: the same records and chunks)"""
     name = os.path.basename(path)
     idx = ('DATA0.bin' if name == 'DATA1.bin'
+           else 'DATA0' + name[5:] if name in ('DATA1.S13', 'DATA1_2.S13')
            else 'LI_' + name[3:-4] + '.IDX' if name.startswith('LD_') and name.endswith('.BIN')
            else 'LINKDATA.IDX' if name == 'LINKDATA.BIN'   # PEANUTS: Dark Souls Remastered's LINKDATA.BIN beside its LINKDATA.IDX
            else None)
@@ -1017,6 +1044,9 @@ def linkdata_entries(path):   # PEANUTS(upstream-candidate): the index beside th
     idx = linkdata_index(path)
     if idx:
         with open(idx, 'rb') as f: t = f.read()
+        if idx.endswith('.S13'):
+            if len(t) % 32: red(f'{idx}: incomplete LINKDATA index')
+            return list(struct.iter_unpack('<QQQQ', t)), kt_zp1
         return list(struct.iter_unpack('<QQQQ', t[:len(t) // 32 * 32])), None
     ents = lnk_entries(path)
     return (ents, kt_lnk) if ents else None
@@ -1036,6 +1066,23 @@ def linkdata_shaders(path, rel, rng, out):
     index = linkdata_entries(path)   # PEANUTS(upstream-candidate): beside the file or inside it
     if not index: return red(f'{path}: the LINKDATA index its scan jobs were planned from is gone')
     ents, inflate = index   # PEANUTS(upstream-candidate)
+    if inflate is kt_zp1:
+        # Direct NSP/XCI readers materialize the entire file on fileno(). Seek to each
+        # entry instead of spilling the full archive for every range of scan jobs.
+        limit = os.path.getsize(path)
+        with open(path, 'rb') as f:
+            for i in range(*rng):
+                off, n, stored, comp = ents[i]
+                if not n: continue
+                length = stored if comp else n
+                if not length or off + length > limit: red(f'{path}: entry {i} outside LINKDATA')
+                f.seek(off)
+                data = f.read(length)
+                if len(data) != length: red(f'{path}: short LINKDATA entry {i}')
+                if comp: data = kt_zp1(data, n) or red(f'{path}: entry {i} does not inflate')
+                kt_shaders(data, f'/{rel}#{i}', out)
+                del data
+        return
     with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
         for i in range(*rng):
             off, n, stored, comp = ents[i]   # PEANUTS(upstream-candidate): ents[i]

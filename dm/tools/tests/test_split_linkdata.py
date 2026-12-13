@@ -49,6 +49,40 @@ class Linkdata(unittest.TestCase):
         finally: ss.kt_shaders = real
         return seen
 
+    def test_zp1_linkdata(self):
+        for suffix, block, version in (('', 0x80000, 0), ('_2', 0x40000, 2)):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as t:
+                raw = b'a' * block
+                compressed = zlib.compress(raw)
+                chunk = struct.pack('<I', len(compressed)) + compressed
+                header = struct.pack('<4s5I', b'zp1' + bytes([version]), block + 4, block, 2, len(chunk), 4)
+                packed = header.ljust(2048, b'\0') + chunk + bytes(-len(chunk) % 128) + b'tail'
+                data, entries = archive([(packed, block + 4, 1), (b'plain', 5, 0), (b'', 0, 1)])
+                name = 'DATA1' + suffix + '.S13'
+                path = Path(t, name)
+                path.write_bytes(data)
+                self.assertIsNone(ss.linkdata_jobs(str(path), name))
+                index = Path(t, 'DATA0' + suffix + '.S13')
+                index.write_bytes(b''.join(struct.pack('<QQQQ', *row) for row in entries))
+                self.assertEqual(self.scan(str(path), name),
+                                 [(f'/{name}#0', raw + b'tail'), (f'/{name}#1', b'plain')])
+                self.assertIsNone(ss.kt_zp1(packed[:-1], block + 4))
+                self.assertIsNone(ss.kt_zp1(packed, block))
+                self.assertIsNone(ss.kt_zp1(b'bad!' + packed[4:], block + 4))
+                broken = bytearray(packed)
+                broken[2052] ^= 0xff
+                self.assertIsNone(ss.kt_zp1(broken, block + 4))
+                index.write_bytes(struct.pack('<QQQQ', len(data), 5, 5, 0))
+                with self.assertRaisesRegex(SystemExit, 'outside LINKDATA'): self.scan(str(path), name)
+                index.write_bytes(b'short')
+                with self.assertRaisesRegex(SystemExit, 'incomplete LINKDATA index'): self.scan(str(path), name)
+
+    def test_zp1_rejects_overlong_output(self):
+        z = zlib.compress(b'x' * 65536)
+        header = struct.pack('<4s4I', b'zp1\0', 12, 0x40000, 1, len(z) + 4)
+        packed = header.ljust(2048, b'\0') + struct.pack('<I', len(z)) + z
+        self.assertIsNone(ss.kt_zp1(packed, 12))
+
     def test_kt_lnk(self):
         self.assertEqual(ss.kt_lnk(lnk_chunks(PAYLOAD), len(PAYLOAD)), PAYLOAD)
         self.assertEqual(ss.kt_lnk(lnk_chunks(PAYLOAD, plain_from=2), len(PAYLOAD)), PAYLOAD)   # the last chunk stored plain, as data_00.lnk entry 3709's
