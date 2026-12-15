@@ -235,6 +235,8 @@ ROOT_DOCS = {'README.md', 'CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'PEANUTS.
 # Markdown outside peanuts-docs that stays beside the code it describes, each with its reason
 BESIDE = {
     'android/NOTICE.md': 'the licence notices of the code the APK ships',
+    'fork/zh-cn/SIGNING.md': 'fixed signing and device acceptance beside the fork configuration',
+    'fork/zh-cn/UPDATES.md': 'update delivery instructions beside the fork configuration',
     'android/app/src/peanuts/BRANDING.md': "the rebrand's plan, kept as it was",
     'android/app/src/peanuts/HOOKS.md': "the rebrand's hooks, kept as they were",
     'android/app/src/main/java/dev/peanuts/settings/HOOKS.md': 'notes on the code beside them',

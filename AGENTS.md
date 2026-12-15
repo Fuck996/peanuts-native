@@ -81,8 +81,7 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
   AI-assisted contributions, which is exactly why Eden Duo's companion runtime (and this port of it) stays private.
   Keep that boundary; don't assume work done here is upstream-portable to Eden itself. (Banana Native's own upstream
   has no such restriction and does accept AI-assisted PRs — don't conflate the two upstreams' policies.)
-- Never install, uninstall, or overwrite a build on someone else's device without saying the package name and size
-  first and getting an explicit go-ahead; never touch their existing (non-test) install without being told to.
+- RP Duo acceptance uses the fixed-signed official APK and an in-place upgrade. Follow [the signing and data checks](fork/zh-cn/SIGNING.md#实机覆盖升级验收). Use a separate APK only by request.
 - Never carry a fixed/hardcoded address or offset across a game build without checking its build ID gate first.
 - Never change a shader-chain file (`dmsh_*.py`, `vk_android_*.py`, `dmsh_abi_vk.h`) without the full
   regenerate-and-byte-compare procedure — see "Where code goes" above.
