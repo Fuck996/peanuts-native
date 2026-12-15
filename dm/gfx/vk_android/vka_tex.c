@@ -4802,6 +4802,26 @@ static VkImageView id_view(int id, VkCommandBuffer cb, uint8_t dim, int storage,
     }
     return vw;
 }
+// The source rectangle is in texels at the descriptor's base level, before resolution scaling.
+int vka_tex_id_extent_2d(int id, uint32_t *width, uint32_t *height) {
+    if (id <= 0) return 0;
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *entry = treg_lookup(id);
+    unsigned level = entry->has_v && entry->v.set_levels ? entry->v.base_level : 0;
+    int format = entry->has_v && entry->v.set_format ? entry->v.format : entry->t.d.format;
+    int target = entry->has_v && entry->v.set_target ? entry->v.target : entry->t.d.target;
+    vka_fmt fmt;
+    int ok = entry->t.serial && (target == NVN_TEXTURE_TARGET_2D || target == NVN_TEXTURE_TARGET_2D_ARRAY)
+        && level < 32 && level < (unsigned)entry->t.d.levels && vka_fmt_of(format, &fmt) && fmt.kind == 0;
+    if (ok) {
+        uint32_t w = entry->t.d.width >> level, h = entry->t.d.height >> level;
+        *width = w ? w : 1;
+        *height = h ? h : 1;
+    }
+    pthread_mutex_unlock(&g_tmu);
+    return ok;
+}
+
 vka_img *vka_tex_id_img(int id, VkCommandBuffer cb) {   // the image of texture ID id (DM_VK_NANSCAN), NULL = none
     pthread_mutex_lock(&g_tmu);
     const treg_ent *te = treg_lookup(id);   // PEANUTS(upstream-candidate)

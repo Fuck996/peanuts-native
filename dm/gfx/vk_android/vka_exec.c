@@ -1658,9 +1658,160 @@ static void dlss_eval(const p_dlss *o) {
              iw, ih, sx, sy, ct->d.format, s->w, s->h, ow, oh, dx, dy, ot->d.format, d->w, d->h, o->reset, o->jitter[0], o->jitter[1], (unsigned long long)n);
 }
 
-static void not_yet(uint32_t op) {
-    g_stat_skipped++;
-    VRED_ONCE("DrawTexture (op %u) is not on Vulkan yet: skipped from now on", op);
+// DrawTexture covers a rectangle of colour target zero without a guest shader or depth test.
+typedef struct {
+    VkFormat format;
+    VkSampleCountFlagBits samples;
+    VkLogicOp logic;
+    VkBool32 alpha_to_coverage;
+    VkPipelineColorBlendAttachmentState blend;
+} draw_texture_key;
+static struct {
+    VkDescriptorSetLayout descriptors;
+    VkPipelineLayout layout;
+    VkShaderModule vertex, fragment;
+    int initialized, failed, count;
+    struct { draw_texture_key key; VkPipeline pipeline; } entries[24];
+} draw_texture_pipelines;
+
+static VkPipeline draw_texture_pipeline(draw_texture_key key) {
+    for (int i = 0; i < draw_texture_pipelines.count; i++) {
+        const draw_texture_key *entry = &draw_texture_pipelines.entries[i].key;
+        if (entry->format == key.format && entry->samples == key.samples && entry->logic == key.logic &&
+            entry->alpha_to_coverage == key.alpha_to_coverage && !memcmp(&entry->blend, &key.blend, sizeof key.blend))
+            return draw_texture_pipelines.entries[i].pipeline;
+    }
+    if (draw_texture_pipelines.failed || draw_texture_pipelines.count == 24) return VK_NULL_HANDLE;
+    if (key.blend.blendEnable) {
+        VkFormatProperties properties;
+        vk.vkGetPhysicalDeviceFormatProperties(V.pd, key.format, &properties);
+        if (!(properties.optimalTilingFeatures & VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT)) return VK_NULL_HANDLE;
+    }
+    VkResult result = VK_SUCCESS;
+    if (!draw_texture_pipelines.initialized) {
+        VkDescriptorSetLayoutBinding binding = {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
+        VkDescriptorSetLayoutCreateInfo descriptors = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
+            .flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR, .bindingCount = 1, .pBindings = &binding};
+        VkPushConstantRange constants = {VK_SHADER_STAGE_VERTEX_BIT, 0, 6 * sizeof(float)};
+        VkPipelineLayoutCreateInfo layout = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1,
+            .pSetLayouts = &draw_texture_pipelines.descriptors, .pushConstantRangeCount = 1, .pPushConstantRanges = &constants};
+        VkShaderModuleCreateInfo vertex = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = sizeof vka_rot_vert, .pCode = vka_rot_vert};
+        VkShaderModuleCreateInfo fragment = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = sizeof vka_rot_frag, .pCode = vka_rot_frag};
+        result = vk.vkCreateDescriptorSetLayout(V.dev, &descriptors, NULL, &draw_texture_pipelines.descriptors);
+        if (!result) result = vk.vkCreatePipelineLayout(V.dev, &layout, NULL, &draw_texture_pipelines.layout);
+        if (!result) result = vk.vkCreateShaderModule(V.dev, &vertex, NULL, &draw_texture_pipelines.vertex);
+        if (!result) result = vk.vkCreateShaderModule(V.dev, &fragment, NULL, &draw_texture_pipelines.fragment);
+        if (result) { draw_texture_pipelines.failed = 1; VRED_ONCE("DrawTexture: resource creation failed (%d)", result); return VK_NULL_HANDLE; }
+        draw_texture_pipelines.initialized = 1;
+    }
+    VkPipelineShaderStageCreateInfo stages[] = {
+        {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_VERTEX_BIT, .module = draw_texture_pipelines.vertex, .pName = "main"},
+        {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_FRAGMENT_BIT, .module = draw_texture_pipelines.fragment, .pName = "main"},
+    };
+    VkPipelineVertexInputStateCreateInfo vertex = {VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
+    VkPipelineInputAssemblyStateCreateInfo assembly = {VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};
+    VkPipelineViewportStateCreateInfo viewport = {VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, .viewportCount = 1, .scissorCount = 1};
+    VkPipelineRasterizationStateCreateInfo raster = {VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO, .polygonMode = VK_POLYGON_MODE_FILL, .lineWidth = 1};
+    VkPipelineMultisampleStateCreateInfo samples = {VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+        .rasterizationSamples = key.samples, .alphaToCoverageEnable = key.alpha_to_coverage};
+    VkPipelineColorBlendStateCreateInfo blend = {VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO, .logicOpEnable = key.logic != VK_LOGIC_OP_COPY,
+        .logicOp = key.logic, .attachmentCount = 1, .pAttachments = &key.blend};
+    VkDynamicState dynamic_states[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_BLEND_CONSTANTS};
+    VkPipelineDynamicStateCreateInfo dynamic = {VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = 3, .pDynamicStates = dynamic_states};
+    VkPipelineRenderingCreateInfo rendering = {VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO, .colorAttachmentCount = 1, .pColorAttachmentFormats = &key.format};
+    VkGraphicsPipelineCreateInfo info = {VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, .pNext = &rendering, .stageCount = 2, .pStages = stages,
+        .pVertexInputState = &vertex, .pInputAssemblyState = &assembly, .pViewportState = &viewport, .pRasterizationState = &raster,
+        .pMultisampleState = &samples, .pColorBlendState = &blend, .pDynamicState = &dynamic, .layout = draw_texture_pipelines.layout};
+    VkPipeline pipeline = VK_NULL_HANDLE;
+    result = vk.vkCreateGraphicsPipelines(V.dev, VK_NULL_HANDLE, 1, &info, NULL, &pipeline);
+    if (result) { pipeline = VK_NULL_HANDLE; VRED_ONCE("DrawTexture: pipeline creation failed for format %d (%d)", key.format, result); }
+    draw_texture_pipelines.entries[draw_texture_pipelines.count++] = (typeof(draw_texture_pipelines.entries[0])){key, pipeline};
+    return pipeline;
+}
+
+static int draw_texture(const p_draw_tex *op) {
+    if (!V.push_desc) return 0;
+    if (!S.has_rt || !S.rt.n || !S.rt.color[0] || !(S.d.chmask.mask & 0xf)) return 1;
+    if (!isfinite(op->d.x0) || !isfinite(op->d.y0) || !isfinite(op->d.x1) || !isfinite(op->d.y1) ||
+        !isfinite(op->s.x0) || !isfinite(op->s.y0) || !isfinite(op->s.x1) || !isfinite(op->s.y1)) return 0;
+    if (op->d.x0 == op->d.x1 || op->d.y0 == op->d.y1) return 1;
+    if (vka_rs_on() && vka_rp_rs(&S.rt, S.has_rt) < 0) return 0;
+
+    const tex_t *target = S.rt.color[0];
+    const view_t *view = &S.rt.cview[0];
+    int has_view = S.rt.has_cview[0];
+    vka_fmt format;
+    vka_img *dst = vka_tex_get(target, g_cb);
+    if (!dst || !(dst->usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) || dst->aspect != VK_IMAGE_ASPECT_COLOR_BIT ||
+        !vka_fmt_of(has_view && view->set_format ? view->format : target->d.format, &format) || format.kind != 0) return 0;
+    uint32_t level, layer, layers;
+    rt_range(dst, view, has_view, &level, &layer, &layers);
+    if (level >= dst->levels || layers != 1) return 0;
+
+    int tid = op->h & 0xfffff, sid = op->h >> 20;
+    uint32_t sw, sh;
+    if (!vka_tex_id_extent_2d(tid, &sw, &sh)) return 0;
+    vka_tex_own(dst, g_cb);
+    vka_img *src = vka_tex_id_img(tid, g_cb);
+    if (!src || src->img == dst->img || src->samples != 1 || src->aspect != VK_IMAGE_ASPECT_COLOR_BIT || src->vtrack) return 0;
+    VkRect2D scissor;
+    scissored(dst, level, &scissor);
+    if (!scissor.extent.width || !scissor.extent.height) return 1;
+
+    float scale = dst->rsc ? vka_rs_q / 4.0f : 1.f;
+    float x0 = op->d.x0 * scale, x1 = op->d.x1 * scale, y0 = op->d.y0 * scale, y1 = op->d.y1 * scale;
+    if (vka_origin_ll()) { float old_y0 = y0; y0 = y1; y1 = old_y0; }
+    float left = fmaxf(fminf(x0, x1), scissor.offset.x), top = fmaxf(fminf(y0, y1), scissor.offset.y);
+    float right = fminf(fmaxf(x0, x1), scissor.offset.x + (float)scissor.extent.width);
+    float bottom = fminf(fmaxf(y0, y1), scissor.offset.y + (float)scissor.extent.height);
+    VkViewport viewport = {left, top, right - left, bottom - top, 0, 1};
+    if (viewport.width <= 0 || viewport.height <= 0) return 1;
+    float du = ((op->s.x1 - op->s.x0) / sw) / (x1 - x0), dv = ((op->s.y1 - op->s.y0) / sh) / (y1 - y0);
+    float uv[] = {du * viewport.width, 0, 0, dv * viewport.height,
+                  op->s.x0 / sw + du * (left - x0), op->s.y0 / sh + dv * (top - y0)};
+    if (!isfinite(uv[0]) || !isfinite(uv[3]) || !isfinite(uv[4]) || !isfinite(uv[5])) return 0;
+
+    VkImageView source;
+    VkSampler sampler;
+    if (!vka_tex_img_samp_rec(tid, sid, g_cb, 1, g_frame, vka_fence_last(), &source, &sampler)) return 0;
+    VkImageView dest = vka_view(dst, format.view, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, level, 1, layer, 1, NULL);
+    draw_texture_key key = {.format = format.view, .samples = (VkSampleCountFlagBits)dst->samples,
+        .logic = V.logic_op ? (VkLogicOp)S.d.color.logic_op : VK_LOGIC_OP_COPY, .alpha_to_coverage = S.d.ms.a2c != 0,
+        .blend = vka_draw_texture_blend(&S.d)};
+    VkPipeline pipeline = draw_texture_pipeline(key);
+    if (!dest || !pipeline) return 0;
+
+    VkDescriptorImageInfo image = {sampler, source, VK_IMAGE_LAYOUT_GENERAL};
+    VkWriteDescriptorSet write = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstBinding = 0, .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .pImageInfo = &image};
+    VkRenderingAttachmentInfo attachment = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = dest, .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
+        .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE};
+    VkRenderingInfo rendering = {VK_STRUCTURE_TYPE_RENDERING_INFO, .renderArea = scissor, .layerCount = 1, .colorAttachmentCount = 1, .pColorAttachments = &attachment};
+    vka_barrier(g_cb);
+    vka_enc_sync();
+    vk.vkCmdBeginRendering(g_cb, &rendering);
+    vka_oq_draw();
+    vka_rcg_begin();
+    vka_enc_sync();
+    vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+    vk.vkCmdPushDescriptorSetKHR(g_cb, VK_PIPELINE_BIND_POINT_GRAPHICS, draw_texture_pipelines.layout, 0, 1, &write);
+    vk.vkCmdPushConstants(g_cb, draw_texture_pipelines.layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof uv, uv);
+    vk.vkCmdSetViewport(g_cb, 0, 1, &viewport);
+    vk.vkCmdSetScissor(g_cb, 0, 1, &scissor);
+    vk.vkCmdSetBlendConstants(g_cb, S.d.blend_color);
+    vk.vkCmdDraw(g_cb, 3, 1, 0, 0);
+    vka_rcg_close();
+    vka_oq_pass_end();
+    vka_enc_sync();
+    vk.vkCmdEndRendering(g_cb);
+    vka_dyn_invalidate();
+    if (atomic_load_explicit(&vka_rb_track, memory_order_relaxed) && !dst->is_video) vka_rb_color = (uint8_t)(1 + (format.srgb != 0));
+    vka_img_color_written(dst, level);
+    vka_barrier(g_cb);
+    g_stat_draws++;
+    static int logged;
+    if (!logged) { logged = 1; VLOG("DrawTexture: sampled %ux%u into colour target format %d", sw, sh, format.view); }
+    return 1;
 }
 static int rc_known(uint64_t a, uint64_t *v) {   // a counter at a: 1 = known (*v), 0 = unknown (the condition draws; Render conditions, above)
     const rc_ent *e = rcm_find(a);
@@ -2047,7 +2198,17 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
                           rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
         case OP_DISPATCH: mdx_write(); rcg_settle(); if (!draw_skip() && g_cb) { rcg_draw_begin(); vka_dispatch(&S.d, a); rcg_draw_end(); } break;
         case OP_TF_STATE: vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
-        case OP_DRAW_TEX: not_yet(h.op); if (!draw_skip() && g_oq_count) { g_oq_lost++; g_oqs_skip++; } break;
+        case OP_DRAW_TEX:
+            rcg_settle();
+            if (draw_skip()) break;
+            rcg_draw_begin();
+            if (!g_cb || h.size < 8 + sizeof(p_draw_tex) || !VKA_ENV("DM_VK_DRAW_TEXTURE", 0) || !draw_texture(a)) {
+                g_stat_skipped++;
+                if (g_oq_count) { g_oq_lost++; g_oqs_skip++; }
+                VRED_ONCE("DrawTexture skipped: textured rectangles disabled or the binding is unsupported");
+            }
+            rcg_draw_end();
+            break;
         default: break;   // state: taken by vka_state_op above
         }
         if (g_rcl) rcl_op(h.op, a);

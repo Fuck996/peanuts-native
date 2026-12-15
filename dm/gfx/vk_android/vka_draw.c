@@ -2,7 +2,7 @@
 // and each draw resolves its program to shaders (vka_shader.c), opens the dynamic-rendering pass of the bound targets if none is open, takes a pipeline keyed on the state
 // Vulkan cannot set dynamically here (vka_pso.c), writes set 0 from the binding records (vka_bind.c's walker: push descriptors when they fit, else a set from the submission
 // slot's pool), sets the dynamic state and draws. The pass stays open across draws and closes at anything else (vka_rp_end), followed by a full barrier.
-// What is not here yet, each logged once: SINT attachments and integer vertex formats (no variants), DrawTexture, line loops and quads through indirect draws,
+// What is not here yet, each logged once: SINT attachments and integer vertex formats (no variants), line loops and quads through indirect draws,
 // tessellation's patch size, texel buffers, viewport swizzles other than a y flip
 // PEANUTS: transform feedback from the vertex stage is captured (vka_tf.c); from a geometry stage, or of an indirect draw, it is not (logged once)
 #if defined(__ANDROID__)
@@ -1043,6 +1043,26 @@ static blend_st adv_blend(blend_st b) {
     b.eq_rgb = b.eq_a = NVN_BLEND_EQUATION_ADD;
     return b;
 }
+VkPipelineColorBlendAttachmentState vka_draw_texture_blend(const vka_dstate *state) {
+    VkPipelineColorBlendAttachmentState blend = {.colorWriteMask = state->chmask.mask & 0xf};
+    if (!(state->color.blend_en & 1)) return blend;
+    blend_st nv = adv_blend(state->blend[0]);
+    // The rectangle shader provides only source zero.
+    blend.blendEnable = VK_TRUE;
+    blend.srcColorBlendFactor = bfac(zero_src1(nv.src_rgb));
+    blend.dstColorBlendFactor = bfac(zero_src1(nv.dst_rgb));
+    blend.colorBlendOp = bop(nv.eq_rgb);
+    blend.srcAlphaBlendFactor = bfac(zero_src1(nv.src_a));
+    blend.dstAlphaBlendFactor = bfac(zero_src1(nv.dst_a));
+    blend.alphaBlendOp = bop(nv.eq_a);
+    if (VKA_ENV("DM_VK_BLEND_COPY", 1) && blend.srcColorBlendFactor == VK_BLEND_FACTOR_ONE &&
+        blend.dstColorBlendFactor == VK_BLEND_FACTOR_ZERO && blend.colorBlendOp == VK_BLEND_OP_ADD &&
+        blend.srcAlphaBlendFactor == VK_BLEND_FACTOR_ONE && blend.dstAlphaBlendFactor == VK_BLEND_FACTOR_ZERO &&
+        blend.alphaBlendOp == VK_BLEND_OP_ADD)
+        return (VkPipelineColorBlendAttachmentState){.colorWriteMask = blend.colorWriteMask};
+    return blend;
+}
+
 // NVN primitive → Vulkan topology; *expand: 1 quads, 2 line loop (indices made on the CPU), 0 none; -1 = not drawable
 static VkPrimitiveTopology topology(int prim, int *expand) {
     *expand = 0;
