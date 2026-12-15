@@ -11,8 +11,22 @@ struct nv_allocator g_nv_alloc, g_nv_devtools_alloc;
 static struct { void *mem; unsigned long size; int inited; } g_nv_pool;
 
 #define WHY "NVN has been replaced wholesale with a host null device, so the driver glue layer has nothing to do"
-HLE_FORCE("_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", WHY "; allocator recorded in g_nv_alloc",
-          void, h_nv_SetAlloc, nv_alloc_fn a, nv_free_fn f, nv_realloc_fn r, void *u) { g_nv_alloc = (struct nv_allocator){a, f, r, u}; }
+HLE_FORCE("_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", "record the allocator for host NVN and optionally register it with the legacy guest NvOs heap",
+          void, h_nv_SetAlloc, nv_alloc_fn a, nv_free_fn f, nv_realloc_fn r, void *u) {
+    g_nv_alloc = (struct nv_allocator){a, f, r, u};
+
+    // Older split SDKs still allocate movie objects through NvOsAlloc. Its fallback heap is too small
+    // for some of those objects, and misses the game's callbacks when only the host sees this setter.
+    const char *forward = getenv("DM_NV_GUEST_ALLOCATOR");
+    if (!forward || strcmp(forward, "1") || !a || !f || !r) return;
+
+    void (*set_guest)(nv_alloc_fn, nv_free_fn, nv_realloc_fn, void *) = guest_sym("_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_");
+    module_t *module = set_guest ? module_of((const void *)set_guest) : NULL;
+    if (!module || !module_sym(module, "NvOsAlloc") || !module_sym(module, "NvOsHeapAllocatorAlloc")) return;
+
+    set_guest(a, f, r, u);
+    LOG("nv::SetGraphicsAllocator: callbacks registered with the guest NvOs heap");
+}
 HLE_FORCE("_ZN2nv28SetGraphicsDevtoolsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", WHY "; allocator recorded in g_nv_devtools_alloc",
           void, h_nv_SetDevAlloc, nv_alloc_fn a, nv_free_fn f, nv_realloc_fn r, void *u) { g_nv_devtools_alloc = (struct nv_allocator){a, f, r, u}; }
 HLE_FORCE("_ZN2nv18InitializeGraphicsEPvm", WHY "; pool recorded for nv::GetGraphicsMemoryInfo", void, h_nv_Init, void *mem, unsigned long size) {
