@@ -49,6 +49,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 17 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 2 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
+| `build` → `host` | optional infrared camera initialization | runtime | blocked: the host does not yet implement the IRS session and shared memory | checked: RP Duo Android 16, 1.0.1, created a save and moved on the first chapter deck with this cut | 1 | [Resident Evil Revelations](../../dm/games/0100643002136000/README.md) | the direct IRS connection is unavailable on Android and the title dereferences its null interface while bringing up the optional camera |
 | `build` → `sdk` | VammManager node area and alignment, SDK 4.4.0 (9de92bad) | address space | blocked: one game ships it | judgement | 1 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | an older implementation no rule covers (its large regions aligned to 32 MB, not the rules' 2 MB); a rule once a second game ships it |
 | `build` → `engine` | Criterion's 60 fps mode, frame ticks and game step at fixed addresses | frame rate | blocked: one game on that engine here | judgement | 1 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | the studio's engine, which its other games ship |
 | `build` → `engine` | DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33 | rendering | blocked: one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build |
@@ -105,6 +106,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [Pokémon Shining Pearl](#pokémon-shining-pearl) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Sword](#pokémon-sword) | 2 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
+| [Resident Evil Revelations](#resident-evil-revelations) | 1 | 0 | 0 | 0 | 0 | `build` → `host` |
 | [Stray](#stray) | 1 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Taiko Risshiden V DX](#taiko-risshiden-v-dx) | 1 | 0 | 0 | 2 | 0 | `game` |
 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2 |
@@ -1142,6 +1144,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x1900f30`: guard the opening tracks and keep the original float interpolation for other tracks
   - profile [game.tsv:49](../../dm/games/0100ABF008968000/game.tsv#L49): engine frame limit set to fps_target (profile fps_lock row): Game Freak frame time of interval 2
 
+### Resident Evil Revelations
+
+[Resident Evil Revelations](../../dm/games/0100643002136000/README.md), `0100643002136000`, [patches.tsv](../../dm/games/0100643002136000/patches.tsv).
+
+- **`build` → `host`**, runtime, blocked: the host does not yet implement the IRS session and shared memory, checked: RP Duo Android 16, 1.0.1, created a save and moved on the first chapter deck with this cut: optional infrared camera initialization. The direct IRS connection is unavailable on Android and the title dereferences its null interface while bringing up the optional camera
+
+- **1.0.1 `main`** `99e56e51…` ([patches.tsv:4](../../dm/games/0100643002136000/patches.tsv#L4))
+  - cut `+0x97b968`: skip the optional infrared camera initialization in the startup path
+
 ### Stray
 
 [Stray](../../dm/games/010075101EF84000/README.md), `010075101EF84000`, [patches.tsv](../../dm/games/010075101EF84000/patches.tsv).
@@ -1348,7 +1359,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm: the opening map drawn white; the player may still turn them on | — |
 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | `DM_LM3_FIXED_RES` | choice | option_patch words that pin the game's render scale and its docked cap to 1.0 (theboy181's Disable Dynamic Resolution, and the live scale pinned, #398) | a player choice since 0.1.11 (a steady full size for more GPU time): the profile no longer turns it on for every player. Image families (DM_VK_IMG_FAMILY) cover the memory growth, the late view-format remake (DM_VK_VIEW_RELIST) the unbound 3D texture at dynamic resolution, and a lift and room change showed no doubled picture (owner check 2026-12-08) | — |
 
-### Profile code: 27 enhance, 0 repair
+### Profile code: 27 enhance, 1 repair
 
 | Game | Patch | Class | Why | Retired by |
 |---|---|---|---|---|
@@ -1361,6 +1372,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [DARK SOULS: REMASTERED](../../dm/games/01004AB00A260000/README.md) | frame limiter 30 → 60 fps and the 1/60 update step | enhance | 60 fps: the console runs it at 30 | — |
 | [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md) | render intervals, the forced-interval flag and the render-wait timeout | enhance | every update shown: 60 fps where the console presents 30 | — |
 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md) | 60 fps intervals and dynamic-resolution constants | enhance | 60 fps and its dynamic-resolution floor: the console runs it at 30 | — |
+| [Resident Evil Revelations](../../dm/games/0100643002136000/README.md) | optional infrared camera initialization | repair | the game dereferences a null interface when opening the absent IRS service during startup | implement the IRS service and its shared memory so the game can detect that the IR camera is disconnected |
 | [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) | Animal Crossing: New Horizons' 60 fps variant (VARIANT_CUTS['60']: tmouh's ACNH 60 FPS + SpeedFix v1.4.5, speedfix60/main.tsv) | enhance | a 60 fps mod the player picks (a variant) | — |
 | [ASTRAL CHAIN](../../dm/games/01007300020FA000/README.md) | 60 fps frame step (112 sites) | enhance | 60 fps: the console runs it at 30 | — |
 | [Stray](../../dm/games/010075101EF84000/README.md) | rename bUseFixedFrameRate INI lookup key to xUseFixedFrameRate | enhance | 60 fps: the game's fixed 30 | — |
