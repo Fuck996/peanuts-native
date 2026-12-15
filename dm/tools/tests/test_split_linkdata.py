@@ -1,12 +1,14 @@
 # PEANUTS: new file (LINKDATA with its index inside, DEAD OR ALIVE Xtreme 3 Scarlet's .lnk archives)
 """shader_split: LINKDATA archives. Three Houses' DATA1.bin is read through the index beside it (DATA0.bin) and its entries reach kt_shaders as they are stored;
 DEAD OR ALIVE Xtreme 3 Scarlet's data_NN.lnk carries its index inside, and its compressed entries are inflated from their 0x10-aligned chunks (kt_lnk) first. No game files needed."""
+import io
 import os
 import struct
 import sys
 import tempfile
 import unittest
 import zlib
+from unittest.mock import patch
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -108,6 +110,16 @@ class Linkdata(unittest.TestCase):
             self.assertIsNone(ss.linkdata_jobs(p, '00/data_00.lnk'))
             q = os.path.join(t, 'data_00.bin')
             os.rename(p, q); self.assertIsNone(ss.lnk_entries(q))   # not a .lnk
+
+    def test_direct_archive_uses_byte_ranges(self):
+        stored = zlib.compress(PAYLOAD)
+        data, entries = archive([(stored, len(PAYLOAD), 1), (b'plain', 5, 0)])
+        path = '/fixture/nsp-direct.tsv:romfs/LINKDATA.BIN'
+        # BytesIO fails on fileno(), as a reader without a whole-file spill should.
+        with patch.object(ss, 'linkdata_entries', return_value=(entries, None)), \
+             patch.object(ss, 'open', side_effect=lambda *_: io.BytesIO(data)), \
+             patch.object(ss.os.path, 'getsize', return_value=len(data)):
+            self.assertEqual(self.scan(path, 'LINKDATA.BIN'), [('/LINKDATA.BIN#0', stored), ('/LINKDATA.BIN#1', b'plain')])
 
     def test_index_beside(self):
         stored = zlib.compress(PAYLOAD)

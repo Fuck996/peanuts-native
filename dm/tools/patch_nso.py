@@ -1755,6 +1755,37 @@ def copied_base(insl, k, rb):
         if lo is not None and p.mnemonic == 'adrp' and ops[0] == r: return p.operands[1].imm + lo
         return None
     return None
+def jump_masked_tbnz(insl, j):
+    """A bit guard excludes the high half of a low-bit masked offset table.
+
+    Resident Evil Revelations 1.0.1 uses this five-instruction dispatch. Follow
+    the base's writers and check the decoded targets before accepting the table.
+    """
+    if j < 4: return None
+    guard, mask, load, add, branch = insl[j - 4:j + 1]
+    if (guard.mnemonic, mask.mnemonic, load.mnemonic, add.mnemonic) != ('tbnz', 'and', 'ldrsw', 'add'): return None
+    index = re.fullmatch(r'x18, x(\d+), #(0x[0-9a-f]+|\d+)', mask.op_str)
+    base = re.fullmatch(r'x18, \[(x\d+), x18, lsl #2\]', load.op_str)
+    if not index or not base or base[1] == 'x18' or add.op_str != f'x18, x18, {base[1]}': return None
+    source = guard.reg_name(guard.operands[0].reg)
+    bit = guard.operands[1].imm
+    if source not in (f'w{index[1]}', f'x{index[1]}') or not 0 <= bit <= 12: return None
+    count = 1 << bit
+    if int(index[2], 0) != 2 * count - 1: return None
+    head, end = guard.address, branch.address
+    if end != head + 16 or head <= guard.operands[-1].imm <= end: return None
+    if [p.address for p in (mask, load, add)] != [head + 4, head + 8, head + 12]: return None
+    for p in insl:
+        if p.mnemonic in ('b', 'bl', 'cbz', 'cbnz', 'tbz', 'tbnz') or p.mnemonic.startswith('b.'):
+            if head < p.operands[-1].imm <= end: return None
+    if any(head < t <= end for targets in tabjumps.values() for t in targets): return None
+    if any(start <= end and start + 4 * width > head + 4 for start, width in jumps.values()): return None
+    table = copied_base(insl, j - 2, base[1])
+    if table is None or not 0 <= table <= len(IMG) - 4 * count: return None
+    targets = [table + offset for (offset,) in struct.iter_unpack('<i', IMG[table:table + 4 * count])]
+    addresses = {p.address for p in insl}
+    return targets if all(t in addresses and not head < t <= end for t in targets) else None
+
 def jump_masked_not(insl, j):
     """A zero-guarded complemented index: tst wS,#M; b.eq exit; mvn wS,wS; and xI,xS,#M; ldrsw xE,[xB,xI,lsl #2]; add x18,xE,xB; br x18.
     Return of the Obra Dinn 1.0.1 main+0x6eea88 / +0x6eeac0 (Unity 2017.4) has seven entries, not eight: M is 7, the tst excludes zero, and the complement maps 1..7 to 6..0.
@@ -2184,6 +2215,7 @@ def analyse_fn(fa, fb):
                         tgt, scheduled_dispatches[ins.address] = scheduled
                 if not tgt: tgt = jump_guarded_paths(insl, j)   # PEANUTS(upstream-candidate): the same bounds check on each path into the load, the index copied before them all
                 if not tgt: tgt = masked_table(insl, j, 0, len(IMG))   # DRAGON BALL FighterZ 1.33 main+0x252b78: the bound on a masked copy, the index masked again from the source
+                if not tgt: tgt = jump_masked_tbnz(insl, j)
                 assert tgt, f'jump table {ins.address:x}'
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)

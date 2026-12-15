@@ -25,7 +25,7 @@ IMG = bytearray(0x5000); tabjumps = {}; jumps = {}   # the globals the recognize
 # PEANUTS(upstream-candidate): load the scheduled resolver and its instruction groups.
 scope = {'re': re, 'struct': struct, 'ARM64_OP_IMM': ARM64_OP_IMM, 'IMG': IMG, 'tabjumps': tabjumps, 'jumps': jumps,
          **{name: value for name, value in globals().items() if name.startswith('CS_GRP_')}}
-exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('num', 'copied_base', 'table_base', 'table_cands', 'forward_table_base', 'check_before_copy', 'jump_offsets', 'jump_adr_offsets', 'jump_zero_extended', 'jump_masked_pred', 'jump_masked_not', 'jump_scheduled_offsets', 'jump_guarded_paths')], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), scope)   # PEANUTS: jump_guarded_paths
+exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('num', 'copied_base', 'table_base', 'table_cands', 'forward_table_base', 'check_before_copy', 'jump_offsets', 'jump_adr_offsets', 'jump_zero_extended', 'jump_masked_pred', 'jump_masked_not', 'jump_masked_tbnz', 'jump_scheduled_offsets', 'jump_guarded_paths')], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), scope)   # PEANUTS: jump_guarded_paths
 
 
 def mov(dst, src, wide=True): return (0xaa0003e0 if wide else 0x2a0003e0) | src << 16 | dst
@@ -74,6 +74,29 @@ LDRSW_X18 = 0xb8a07800 | 6 << 16 | 27 << 5 | 18           # ldrsw x18, [x27, x6,
 
 def cbz_w18(frm, to): return 0x34000000 | (((to - frm) >> 2) & 0x7ffff) << 5 | 18
 def bhi(frm, to): return 0x54000008 | (((to - frm) >> 2) & 0x7ffff) << 5
+
+
+class MaskedBitBounds(unittest.TestCase):
+    def dispatch(self, bit=3, entry=28):
+        table, targets = 0x4040, [28, 32, 36, 40, 44, 48, 52, 56]
+        for slot, target in enumerate(targets): struct.pack_into('<i', IMG, table + 4 * slot, target - table)
+        struct.pack_into('<i', IMG, table + 4 * len(targets), -1)  # beyond the guarded table
+        guard = 0x37000000 | bit << 19 | 12 << 5 | 17  # tbnz w17,#bit,0x38
+        mask = 0x92400000 | 3 << 10 | 17 << 5 | 18  # and x18,x17,#0xf
+        words = [ADRP(13, 0, table), ADDI(13, 13, table & 0xfff), guard, mask,
+                 0xb8a07800 | 18 << 16 | 13 << 5 | 18, ADDR(18, 18, 13), BR(18),
+                 B(28, entry) if entry != 28 else RET] + [RET] * 7
+        md = Cs(CS_ARCH_ARM64, CS_MODE_ARM); md.detail = True
+        ins = list(md.disasm(struct.pack('<' + 'I' * len(words), *words), 0))
+        tabjumps.clear(); jumps.clear()
+        return scope['jump_masked_tbnz'](ins, 6)
+
+    def test_high_bit_limits_the_mask_to_eight_entries(self):
+        self.assertEqual(self.dispatch(), [28, 32, 36, 40, 44, 48, 52, 56])
+
+    def test_rejects_wrong_bit_and_entry_past_guard(self):
+        self.assertIsNone(self.dispatch(bit=2))
+        self.assertIsNone(self.dispatch(entry=12))
 
 
 class AdrOffsetBounds(unittest.TestCase):
