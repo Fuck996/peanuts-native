@@ -86,13 +86,13 @@ int main(void) {
         memcpy(effect + 0x50, &gain, 4);
         memcpy(effect + 0xb0, &routes, 4);
     }
-    buffer_mixers_update(r, effects[0], 2);
+    mix_effects_update(r, effects[0], 2);
     n = render_frame(r, out);
     CHECK(n == 240 && out[0] == 1024 && out[479] == 1024,
           "the child mix passes through both BufferMixers in processing order before sending to the sink");
     s->pos = 0;
     effects[1][2] = 0;
-    buffer_mixers_update(r, effects[0], 2);
+    mix_effects_update(r, effects[0], 2);
     n = render_frame(r, out);
     CHECK(n == 240 && out[0] == 0 && out[479] == 0, "a disabled BufferMixer stops its route");
     s->pos = 0;
@@ -135,6 +135,26 @@ int main(void) {
     voice_update(r, 1, voice, status);
     CHECK(!stream->valid[0] && !stream->valid[1] && stream->consumed == 2 && stream->played == 0,
           "stopping a running stream releases its queued buffers and resets played samples");
+    // Aux DSP writes the send ring for the guest and reads a separate guest-produced return.
+    uint32_t send_info[32] = {0}, return_info[32] = {0};
+    int32_t send_samples[16] = {0}, return_samples[16] = {0};
+    rmix_effect aux = {.type = 2, .count = 2, .input = {0, 1}, .output = {0, 1}, .aux_capacity = 16,
+        .send_info = send_info, .return_info = return_info, .send_samples = send_samples, .return_samples = return_samples};
+    send_info[0] = send_info[0x44 / 4] = 14;
+    return_info[0x40 / 4] = 14;
+    return_info[0x44 / 4] = 2;
+    return_samples[14] = 8192; return_samples[15] = 16384;
+    return_samples[0] = -16384; return_samples[1] = -8192;
+    r->mb[0][0] = 0.5f; r->mb[0][1] = 0.25f;
+    r->mb[1][0] = -0.5f; r->mb[1][1] = -0.25f;
+    mix_aux_effect(r, &r->mix[0], &aux, 2);
+    CHECK(send_info[0x44 / 4] == 2 && send_samples[14] == 16384 && send_samples[1] == -8192,
+          "Aux sends planar audio around the shared ring and publishes the cursor");
+    CHECK(return_info[0x40 / 4] == 2 && r->mb[0][0] == 0.25f && r->mb[1][1] == -0.25f,
+          "Aux reads both channels of the wraparound return into the mix");
+    mix_aux_effect(r, &r->mix[0], &aux, 2);
+    CHECK(return_info[0x40 / 4] == 2 && r->mb[0][0] == 0 && r->mb[1][1] == 0,
+          "an empty Aux return silences this effect's outputs without consuming past its write cursor");
     free(r->v); free(r->res); free(r->mb); r->v = NULL; r->res = NULL; r->mb = NULL; r->used = 0;
 
     // ---- a renderer opened on a plain session: it lives on the session it moves to the client ----

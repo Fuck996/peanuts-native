@@ -31,7 +31,7 @@
 // input buffers of the final mix are downmixed to stereo (L = FL + 0.707 FC + 0.707 BL, R = FR + 0.707 FC + 0.707 BR, no LFE) and clamped to PCM16. The voices' played samples and
 // Consumed wave buffers come from rendering, so the game's GetReleasedWaveBuffer and played sample counts move with playback. A voice transitioning to stopped gives back
 // the queued buffers, but new buffers submitted while it stays stopped remain queued so a streaming player can fill its queue before starting.
-// Open: effects other than BufferMixer, splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
+// Open: effects other than BufferMixer and Aux, splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
 // linearly resampled per block (peanuts-docs/reference/audio.md "An SDK with no renderer of its own")
 #include "hle.h"
 #include <math.h>
@@ -63,8 +63,12 @@ typedef struct {
     int32_t mix_id, order;
     uint32_t count;
     int8_t input[MIXBUF], output[MIXBUF];
+    uint8_t type;
     float gain[MIXBUF];
-} rbufmix;
+    uint32_t aux_capacity;
+    uint32_t *send_info, *return_info;
+    int32_t *send_samples, *return_samples;
+} rmix_effect;
 typedef struct {
     int used, slot, kind;                    // kind 1 renderer, 2 audio device object
     unsigned obj;
@@ -78,7 +82,8 @@ typedef struct {
     uint8_t res_live[RES_MAX];              // only live entries in the guest update have an ID
     float (*res)[MIXBUF];                    // channel resource volumes, RES_MAX × 24
     rmix mix[MIX_MAX]; int nmix;
-    rbufmix bufmix[EFFECT_MAX]; unsigned nbufmix;
+    rmix_effect effects[EFFECT_MAX]; unsigned neffects;
+    int aux_enabled;
     int sink_n; int8_t sink_in[6];
     int logged, trace, traced_high_mix;
     uint32_t mix_capacity;
@@ -197,10 +202,54 @@ static int mix_depth(ren_t *r, const rmix *m) {   // hops to a mix with no desti
     int d = 0; for (const rmix *x = m; x && d < MIX_MAX; d++) x = mix_by_id(r, x->dest);
     return d;
 }
+// Aux uses planar signed samples scaled like PCM16, in rings shared with the SDK's CPU effect callbacks.
+static void mix_aux_effect(ren_t *r, const rmix *mix, const rmix_effect *effect, unsigned samples) {
+    uint32_t capacity = effect->aux_capacity, block = effect->count * samples;
+    if (!block || block >= capacity || !effect->send_info || !effect->send_samples ||
+        !effect->return_info || !effect->return_samples) return;
+    uint32_t *send_write = effect->send_info + 0x44 / 4;
+    uint32_t *return_read = effect->return_info + 0x40 / 4;
+    uint32_t *return_write = effect->return_info + 0x44 / 4;
+    uint32_t sw = __atomic_load_n(send_write, __ATOMIC_RELAXED);
+    uint32_t sr = __atomic_load_n(effect->send_info, __ATOMIC_ACQUIRE);
+    uint32_t rw = __atomic_load_n(return_write, __ATOMIC_ACQUIRE);
+    uint32_t rr = __atomic_load_n(return_read, __ATOMIC_RELAXED);
+    if (sw >= capacity || sr >= capacity || rw >= capacity || rr >= capacity) return;
+    uint32_t send_space = (sr + capacity - sw - 1) % capacity;
+    uint32_t return_ready = (rw + capacity - rr) % capacity;
+    // Publish a whole frame after all input channels have been copied, then read the previous frame's return.
+    if (send_space >= block) {
+        for (unsigned c = 0; c < effect->count; c++) {
+            unsigned input = (unsigned)effect->input[c];
+            const float *src = input < mix->nbuf && mix->off + input < r->mix_capacity ? r->mb[mix->off + input] : NULL;
+            for (unsigned j = 0; j < samples; j++) {
+                float s = src ? src[j] * 32768.0f : 0;
+                effect->send_samples[sw] = (int32_t)fminf(2147483520.0f, fmaxf(-2147483648.0f, s));
+                if (++sw == capacity) sw = 0;
+            }
+        }
+        __atomic_store_n(send_write, sw, __ATOMIC_RELEASE);
+    }
+    int have_return = return_ready >= block;
+    for (unsigned c = 0; c < effect->count; c++) {
+        unsigned output = (unsigned)effect->output[c];
+        float *dst = output < mix->nbuf && mix->off + output < r->mix_capacity ? r->mb[mix->off + output] : NULL;
+        for (unsigned j = 0; j < samples; j++) {
+            if (dst) dst[j] = have_return ? effect->return_samples[rr] * (1.0f / 32768.0f) : 0;
+            if (have_return && ++rr == capacity) rr = 0;
+        }
+    }
+    if (have_return) __atomic_store_n(return_read, rr, __ATOMIC_RELEASE);
+}
+
 static void mix_buffer_effects(ren_t *r, const rmix *mix, int samples) {
-    for (unsigned e = 0; e < r->nbufmix; e++) {
-        const rbufmix *effect = &r->bufmix[e];
+    for (unsigned e = 0; e < r->neffects; e++) {
+        const rmix_effect *effect = &r->effects[e];
         if (effect->mix_id != mix->id) continue;
+        if (effect->type == 2) {
+            mix_aux_effect(r, mix, effect, (unsigned)samples);
+            continue;
+        }
         for (unsigned i = 0; i < effect->count; i++) {
             unsigned input = (unsigned)effect->input[i], output = (unsigned)effect->output[i];
             float gain = effect->gain[i];
@@ -269,8 +318,8 @@ static int render_frame(ren_t *r, int16_t *out) {
                     for (int j = 0; j < n; j++) peak = fmaxf(peak, fabsf(r->mb[m->off + b][j]));
                     for (unsigned out = 0; d && out < d->nbuf; out++) routes += m->m[b][out] != 0;
                 }
-                LOG("audren: mix %d -> %d, %u routes, %u buffers, gain %.3f, peak %.5f, %u BufferMixers",
-                    m->id, m->dest, routes, m->nbuf, m->vol, peak, r->nbufmix);
+                LOG("audren: mix %d -> %d, %u routes, %u buffers, gain %.3f, peak %.5f, %u effects",
+                    m->id, m->dest, routes, m->nbuf, m->vol, peak, r->neffects);
             }
             if (!d) continue;
             for (uint32_t s = 0; s < m->nbuf && m->off + s < r->mix_capacity; s++)
@@ -367,6 +416,8 @@ static Result open_renderer(sf_req *q) {
     r->mix_capacity = r->mixbufs > 0 ? (uint32_t)r->mixbufs : MIXBUF;
     if (r->mix_capacity > MIX_MAX * MIXBUF) r->mix_capacity = MIX_MAX * MIXBUF;
     r->trace = getenv("DM_AUDREN_TRACE") != NULL;
+    const char *aux = getenv("DM_AUDREN_AUX");
+    r->aux_enabled = aux && !strcmp(aux, "1");
     r->v = calloc((size_t)r->nv, sizeof *r->v);
     r->res = calloc(RES_MAX, sizeof *r->res);
     r->mb = calloc(r->mix_capacity, sizeof *r->mb);
@@ -405,14 +456,18 @@ static void voice_update(ren_t *r, int i, const uint8_t *vin, uint8_t *out) {
         if (ca && cs >= 0x20) memcpy(s->coef, (const void *)(uintptr_t)ca, 0x20);
     }
     if (s->fmt != 2 && s->fmt != 6 && !s->warned++) LOG("[RED] audren: voice %d has sample format %u, which is not mixed (2 PCM16 and 6 ADPCM are)", i, s->fmt);
-    for (int k = 0; k < WB; k++) {
-        const uint8_t *wb = vin + 0x60 + 0x38 * k;
-        if (wb[0x1a] || s->valid[k]) continue;   // already known
-        rwb *w = &s->wb[k];
+    uint16_t head;
+    memcpy(&head, vin + 0x40, 2);
+    if (head >= WB) head = 0;
+    for (unsigned k = 0; k < WB; k++) {
+        unsigned slot = (head + k) % WB;
+        const uint8_t *wb = vin + 0x60 + 0x38 * slot;
+        if (wb[0x1a] || s->valid[slot]) continue;   // already known
+        rwb *w = &s->wb[slot];
         memcpy(&w->addr, wb, 8); memcpy(&w->size, wb + 8, 8); memcpy(&w->start, wb + 0x10, 4); memcpy(&w->end, wb + 0x14, 4);
         memcpy(&w->ctx, wb + 0x20, 8); memcpy(&w->ctxsz, wb + 0x28, 8); w->loop = wb[0x18]; w->eos = wb[0x19];
         if (!w->addr && !w->size && w->end <= w->start) continue;   // an empty slot
-        if (w->addr && w->size && w->size <= DATA_MAX && w->start >= 0 && w->end > w->start && (s->fmt == 2 || s->fmt == 6)) { if (!s->valid[s->idx]) s->idx = (unsigned)k; s->valid[k] = 1; }
+        if (w->addr && w->size && w->size <= DATA_MAX && w->start >= 0 && w->end > w->start && (s->fmt == 2 || s->fmt == 6)) { if (!s->valid[s->idx]) s->idx = slot; s->valid[slot] = 1; }
         else s->consumed++;   // not playable (no data, an absurd size, a format not mixed): handed back at once
     }
     if (stopping) {   // a stop transition releases the queue; a stopped voice can prefill it again
@@ -435,27 +490,41 @@ static void voice_resources_update(ren_t *r, const uint8_t *resources, unsigned 
     }
 }
 
-static void buffer_mixers_update(ren_t *r, const uint8_t *effects, unsigned count) {
-    r->nbufmix = 0;
-    for (unsigned i = 0; i < count && r->nbufmix < EFFECT_MAX; i++) {
+static void mix_effects_update(ren_t *r, const uint8_t *effects, unsigned count) {
+    r->neffects = 0;
+    for (unsigned i = 0; i < count && r->neffects < EFFECT_MAX; i++) {
         const uint8_t *e = effects + (size_t)i * IN_EFFECT;
-        if (e[0] != 1 || !e[2]) continue;
-        rbufmix effect;
+        if (!e[2] || (e[0] != 1 && !(e[0] == 2 && r->aux_enabled))) continue;
+        rmix_effect effect = {.type = e[0]};
         memcpy(&effect.mix_id, e + 4, 4);
         memcpy(&effect.order, e + 0x18, 4);
-        memcpy(&effect.count, e + 0xb0, 4);
-        if (effect.count > MIXBUF) effect.count = MIXBUF;
         memcpy(effect.input, e + 0x20, sizeof effect.input);
         memcpy(effect.output, e + 0x38, sizeof effect.output);
-        memcpy(effect.gain, e + 0x50, sizeof effect.gain);
-        unsigned pos = r->nbufmix++;
-        while (pos && r->bufmix[pos - 1].order > effect.order) {
-            r->bufmix[pos] = r->bufmix[pos - 1];
+        if (effect.type == 1) {
+            memcpy(&effect.count, e + 0xb0, 4);
+            memcpy(effect.gain, e + 0x50, sizeof effect.gain);
+        } else {
+            uint64_t addr[4];
+            memcpy(&effect.count, e + 0x50, 4);
+            memcpy(&effect.aux_capacity, e + 0x58, 4);
+            memcpy(addr, e + 0x60, sizeof addr);
+            if (!addr[0] || !addr[2] || addr[0] > UINT64_MAX - 0x80 || addr[2] > UINT64_MAX - 0x80 ||
+                (addr[0] | addr[2]) & 3 || addr[1] != addr[0] + 0x80 || addr[3] != addr[2] + 0x80 ||
+                effect.aux_capacity > DATA_MAX / sizeof(int32_t)) continue;
+            effect.send_info = (uint32_t *)(uintptr_t)addr[0];
+            effect.send_samples = (int32_t *)(uintptr_t)addr[1];
+            effect.return_info = (uint32_t *)(uintptr_t)addr[2];
+            effect.return_samples = (int32_t *)(uintptr_t)addr[3];
+        }
+        if (effect.count > MIXBUF) effect.count = MIXBUF;
+        unsigned pos = r->neffects++;
+        while (pos && r->effects[pos - 1].order > effect.order) {
+            r->effects[pos] = r->effects[pos - 1];
             pos--;
         }
-        r->bufmix[pos] = effect;
+        r->effects[pos] = effect;
         if (r->trace && !r->logged)
-            LOG("audren: BufferMixer %u on mix %d at order %d: %u routes", i, effect.mix_id, effect.order, effect.count);
+            LOG("audren: effect %u type %u on mix %d at order %d: %u routes", i, effect.type, effect.mix_id, effect.order, effect.count);
     }
 }
 
@@ -485,7 +554,7 @@ static Result request_update(ren_t *r, sf_req *q) {
     voice_resources_update(r, ib + o_vres, nres);
     for (unsigned k = 0; k < nvo; k++, o += 0x10)
         if ((int)k < r->nv) voice_update(r, (int)k, ib + o_voice + k * IN_VOICE, o);
-    buffer_mixers_update(r, ib + o_voice + voices, ne);
+    mix_effects_update(r, ib + o_voice + voices, ne);
     r->nmix = nmx > MIX_MAX ? MIX_MAX : (int)nmx;
     uint32_t off = 0;
     for (int k = 0; k < r->nmix; k++) {   // a mix's first buffer is the running sum of the buffer counts of the in-use mixes before it
