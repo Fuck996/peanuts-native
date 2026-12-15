@@ -1,0 +1,4 @@
+# Resident Evil Revelations 1.0.1. The Android host does not provide the optional irs service.
+# The constructor leaves the controller state inactive; the camera update path checks that state.
+format	1
+cut	99e56e5136a1316b0fe9e3fb6dd2dd2f	0x97b968	ef250594	1f2003d5	skip the optional infrared camera initialization in the startup path
