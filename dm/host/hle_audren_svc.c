@@ -29,7 +29,8 @@
 // Rendering (render_frame): the voices' PCM16 or DSP-ADPCM wave buffers are decoded and resampled (linear, voice rate / renderer rate × pitch), run through the voice's two biquad filters, scaled by the voice volume and each
 // channel resource's destination volumes, added into the destination mix's buffers; the submixes are added into their destinations through their volume matrices, and the sink's
 // input buffers of the final mix are downmixed to stereo (L = FL + 0.707 FC + 0.707 BL, R = FR + 0.707 FC + 0.707 BR, no LFE) and clamped to PCM16. The voices' played samples and
-// consumed wave buffers come from this rendering, so the game's GetReleasedWaveBuffer and played sample counts move as on a console; a stopped voice gives back all its buffers.
+// Consumed wave buffers come from rendering, so the game's GetReleasedWaveBuffer and played sample counts move with playback. A voice transitioning to stopped gives back
+// the queued buffers, but new buffers submitted while it stays stopped remain queued so a streaming player can fill its queue before starting.
 // Open: effects other than BufferMixer, splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
 // linearly resampled per block (peanuts-docs/reference/audio.md "An SDK with no renderer of its own")
 #include "hle.h"
@@ -385,6 +386,7 @@ static Result open_renderer(sf_req *q) {
 // ---------- the update ----------
 static void voice_update(ren_t *r, int i, const uint8_t *vin, uint8_t *out) {
     vstate *s = &r->v[i];
+    int stopping = s->use && !vin[8] && s->play != 1 && vin[0xa] == 1;
     if (vin[8] || !vin[9]) { memset(s, 0, sizeof *s); if (!vin[9]) { memset(out, 0, 16); return; } }   // a new voice, or a free one
     s->use = vin[9]; s->play = vin[0xa]; s->fmt = vin[0xb];
     memcpy(&s->rate, vin + 0xc, 4); memcpy(&s->nch, vin + 0x18, 4); memcpy(&s->pitch, vin + 0x1c, 4); memcpy(&s->vol, vin + 0x20, 4);
@@ -413,7 +415,7 @@ static void voice_update(ren_t *r, int i, const uint8_t *vin, uint8_t *out) {
         if (w->addr && w->size && w->size <= DATA_MAX && w->start >= 0 && w->end > w->start && (s->fmt == 2 || s->fmt == 6)) { if (!s->valid[s->idx]) s->idx = (unsigned)k; s->valid[k] = 1; }
         else s->consumed++;   // not playable (no data, an absurd size, a format not mixed): handed back at once
     }
-    if (s->play == 1) {   // stopped: every buffer goes back, the count starts again
+    if (stopping) {   // a stop transition releases the queue; a stopped voice can prefill it again
         for (int k = 0; k < WB; k++) if (s->valid[k]) { s->valid[k] = 0; s->consumed++; }
         s->played = 0; s->pf = 0; s->pos = 0; s->bufinit = 0;
     }

@@ -103,6 +103,38 @@ int main(void) {
     s->nch = 0x80000000u;
     n = render_frame(r, out);
     CHECK(n == 240, "a voice with channel count 0x80000000 renders a frame");
+    // Streaming players append while stopped, then start after enough wave buffers are ready.
+    uint8_t voice[IN_VOICE] = {0}, status[0x10];
+    uint32_t voice_rate = 32000, mono = 1;
+    uint64_t wave_addr = (uint64_t)(uintptr_t)wave, wave_size = sizeof wave;
+    int32_t last_sample = 480;
+    voice[8] = 1; voice[9] = 1; voice[0xa] = 1; voice[0xb] = 2;
+    memcpy(voice + 0xc, &voice_rate, 4);
+    memcpy(voice + 0x18, &mono, 4);
+    memcpy(voice + 0x1c, &gain, 4);
+    memcpy(voice + 0x20, &gain, 4);
+    memcpy(voice + 0x60, &wave_addr, 8);
+    memcpy(voice + 0x68, &wave_size, 8);
+    memcpy(voice + 0x74, &last_sample, 4);
+    voice_update(r, 1, voice, status);
+    vstate *stream = &r->v[1];
+    CHECK(stream->valid[0] && stream->consumed == 0, "a newly allocated stopped voice holds its first buffer");
+    voice[8] = 0;
+    voice[0x7a] = 1;
+    memcpy(voice + 0x98, &wave_addr, 8);
+    memcpy(voice + 0xa0, &wave_size, 8);
+    memcpy(voice + 0xac, &last_sample, 4);
+    voice_update(r, 1, voice, status);
+    CHECK(stream->valid[0] && stream->valid[1] && stream->consumed == 0,
+          "additional buffers stay queued across stopped updates");
+    voice[0xa] = 0; voice[0xb2] = 1;
+    voice_update(r, 1, voice, status);
+    voice_render(r, stream, 240);
+    CHECK(stream->played > 0 && r->tmp[0][200] == 0.5f, "the queued stream starts playing without a new append");
+    voice[0xa] = 1;
+    voice_update(r, 1, voice, status);
+    CHECK(!stream->valid[0] && !stream->valid[1] && stream->consumed == 2 && stream->played == 0,
+          "stopping a running stream releases its queued buffers and resets played samples");
     free(r->v); free(r->res); free(r->mb); r->v = NULL; r->res = NULL; r->mb = NULL; r->used = 0;
 
     // ---- a renderer opened on a plain session: it lives on the session it moves to the client ----
