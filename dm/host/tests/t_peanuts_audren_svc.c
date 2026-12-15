@@ -65,6 +65,32 @@ int main(void) {
     CHECK(n == 240 && abs(out[0] - 4096) <= 1 && abs(out[479] - 4096) <= 1,
           "the voice reaches the sink through submix buffers beyond slot 23");
     s->pos = 0;
+    r->mix[1].nbuf = 3;
+    r->mix[1].m[0][0] = 0; r->mix[1].m[0][1] = 0;
+    r->mix[1].m[2][0] = 1.0f; r->mix[1].m[2][1] = 1.0f;
+    uint8_t effects[2][IN_EFFECT] = {{0}};
+    for (unsigned i = 0; i < 2; i++) {
+        uint8_t *effect = effects[i];
+        int32_t mix = 1, order = 1 - (int32_t)i;
+        uint32_t routes = 1;
+        float gain = i == 0 ? 0.25f : 0.5f;
+        effect[0] = 1; effect[2] = 1;
+        effect[0x20] = (uint8_t)order; effect[0x38] = (uint8_t)(order + 1);
+        memcpy(effect + 4, &mix, 4);
+        memcpy(effect + 0x18, &order, 4);
+        memcpy(effect + 0x50, &gain, 4);
+        memcpy(effect + 0xb0, &routes, 4);
+    }
+    buffer_mixers_update(r, effects[0], 2);
+    n = render_frame(r, out);
+    CHECK(n == 240 && out[0] == 1024 && out[479] == 1024,
+          "the child mix passes through both BufferMixers in processing order before sending to the sink");
+    s->pos = 0;
+    effects[1][2] = 0;
+    buffer_mixers_update(r, effects[0], 2);
+    n = render_frame(r, out);
+    CHECK(n == 240 && out[0] == 0 && out[479] == 0, "a disabled BufferMixer stops its route");
+    s->pos = 0;
     // an absurd channel count from the game: silence, no division by zero (wb_len)
     s->nch = 0x80000000u;
     n = render_frame(r, out);
