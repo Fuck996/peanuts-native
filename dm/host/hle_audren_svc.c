@@ -46,8 +46,8 @@ int dm_pcmout_append(void *k, void *b);
 void *dm_pcmout_released(void *k);
 void dm_pcmout_wait(void *k, int ms);
 
-enum { REN_MAX = 4, VOICE_MAX = 1024, WB = 4, IN_POOL = 0x20, IN_VOICE = 0x170, IN_EFFECT = 0xc0, IN_SINK = 0x140, IN_VRES = 0x70, IN_MIX = 0x930, OUT_BEHAVIOR = 0xb0, OUT_PERF = 0x10,
-       FRAME_NS = 5000000, FRAME_MAX = 1024, NBUF = 8, MIXBUF = 24, MIX_MAX = 32, EFFECT_MAX = 128, RES_MAX = 1024, OUT_RATE = 48000, DATA_MAX = 0x40000000 };
+enum { REN_MAX = 4, VOICE_MAX = 1024, WB = 4, IN_POOL = 0x20, IN_VOICE = 0x170, IN_EFFECT = 0xc0, IN_SINK = 0x140, IN_VRES = 0x70, IN_MIX = 0x930, OUT_BEHAVIOR = 0xb0, OUT_EFFECT = 0x10, OUT_PERF = 0x10,
+       EFFECT_REMOVABLE = 4, FRAME_NS = 5000000, FRAME_MAX = 1024, NBUF = 8, MIXBUF = 24, MIX_MAX = 32, EFFECT_MAX = 128, RES_MAX = 1024, OUT_RATE = 48000, DATA_MAX = 0x40000000 };
 typedef struct { void *ptr; uint64_t cap, size; } gbuf;   // same as hle_audren.c's
 typedef struct { uint64_t addr, size, ctx, ctxsz; int32_t start, end; uint8_t loop, eos; } rwb;
 typedef struct {   // one voice: its parameters from the last update, and where the render thread is in its wave buffers
@@ -490,11 +490,18 @@ static void voice_resources_update(ren_t *r, const uint8_t *resources, unsigned 
     }
 }
 
-static void mix_effects_update(ren_t *r, const uint8_t *effects, unsigned count) {
+static void mix_effects_update(ren_t *r, const uint8_t *effects, unsigned count, uint8_t *status) {
     r->neffects = 0;
-    for (unsigned i = 0; i < count && r->neffects < EFFECT_MAX; i++) {
+    for (unsigned i = 0; i < count; i++) {
         const uint8_t *e = effects + (size_t)i * IN_EFFECT;
-        if (!e[2] || (e[0] != 1 && !(e[0] == 2 && r->aux_enabled))) continue;
+        if (e[0] != 1 && e[0] != 2) continue;
+        if (!e[2]) {
+            // The caller holds the render mutex. The frame using the old effect has completed,
+            // and this effect is absent from the next frame. The SDK can now release its work buffers.
+            status[(size_t)i * OUT_EFFECT] = EFFECT_REMOVABLE;
+            continue;
+        }
+        if (r->neffects >= EFFECT_MAX || (e[0] == 2 && !r->aux_enabled)) continue;
         rmix_effect effect = {.type = e[0]};
         memcpy(&effect.mix_id, e + 4, 4);
         memcpy(&effect.order, e + 0x18, 4);
@@ -539,10 +546,10 @@ static Result request_update(ren_t *r, sf_req *q) {
            o_end = o_sink + sinks + perf;
     if (o_end > in.size) { LOG("[RED] audren: RequestUpdate input of %#llx bytes says %#zx", (unsigned long long)in.size, o_end); return RES_FAIL; }
     unsigned np = pools / IN_POOL, nvo = voices / IN_VOICE, ne = effects / IN_EFFECT, ns = sinks / IN_SINK, nres = vres / IN_VRES, nmx = mixes / IN_MIX;
-    size_t total = 0x40 + np * 0x10 + nvo * 0x10 + ne * 0x10 + ns * 0x20 + OUT_PERF + OUT_BEHAVIOR;
+    size_t total = 0x40 + np * 0x10 + nvo * 0x10 + ne * OUT_EFFECT + ns * 0x20 + OUT_PERF + OUT_BEHAVIOR;
     if (total > out.size) { LOG("[RED] audren: RequestUpdate output needs %#zx bytes, the client gave %#llx", total, (unsigned long long)out.size); return RES_FAIL; }
     memset(ob, 0, total);
-    uint32_t oh[16] = {h[0], OUT_BEHAVIOR, np * 0x10, nvo * 0x10, 0, ne * 0x10, 0, ns * 0x20, OUT_PERF};
+    uint32_t oh[16] = {h[0], OUT_BEHAVIOR, np * 0x10, nvo * 0x10, 0, ne * OUT_EFFECT, 0, ns * 0x20, OUT_PERF};
     oh[15] = (uint32_t)total; memcpy(ob, oh, sizeof oh);
     uint8_t *o = ob + 0x40;
     pthread_mutex_lock(&r->mu);
@@ -554,7 +561,7 @@ static Result request_update(ren_t *r, sf_req *q) {
     voice_resources_update(r, ib + o_vres, nres);
     for (unsigned k = 0; k < nvo; k++, o += 0x10)
         if ((int)k < r->nv) voice_update(r, (int)k, ib + o_voice + k * IN_VOICE, o);
-    mix_effects_update(r, ib + o_voice + voices, ne);
+    mix_effects_update(r, ib + o_voice + voices, ne, o);
     r->nmix = nmx > MIX_MAX ? MIX_MAX : (int)nmx;
     uint32_t off = 0;
     for (int k = 0; k < r->nmix; k++) {   // a mix's first buffer is the running sum of the buffer counts of the in-use mixes before it
@@ -576,7 +583,7 @@ static Result request_update(ren_t *r, sf_req *q) {
     if (!r->logged++) LOG("audren: first RequestUpdate: revision %.4s, %u memory pools, %u voices, %u channel resources, %u effects, %u mixes, %u sinks (%d inputs: %d %d %d %d %d %d); output %#zx of %#llx bytes; %llu frames since the start",
         (const char *)ib, np, nvo, nres, ne, nmx, ns, r->sink_n, r->sink_in[0], r->sink_in[1], r->sink_in[2], r->sink_in[3], r->sink_in[4], r->sink_in[5], total, (unsigned long long)out.size,
         (unsigned long long)atomic_load(&r->frames));
-    return RES_OK;   // effect status, sinks, performance and behavior (no errors) stay zero
+    return RES_OK;   // sinks, performance and behavior (no errors) stay zero
 }
 
 static void put32(sf_req *q, uint32_t v) { memcpy(q->out, &v, 4); q->nout = 4; }

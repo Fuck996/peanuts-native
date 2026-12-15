@@ -73,7 +73,7 @@ int main(void) {
     r->mix[1].nbuf = 3;
     r->mix[1].m[0][0] = 0; r->mix[1].m[0][1] = 0;
     r->mix[1].m[2][0] = 1.0f; r->mix[1].m[2][1] = 1.0f;
-    uint8_t effects[2][IN_EFFECT] = {{0}};
+    uint8_t effects[2][IN_EFFECT] = {{0}}, effect_status[2][OUT_EFFECT] = {{0}};
     for (unsigned i = 0; i < 2; i++) {
         uint8_t *effect = effects[i];
         int32_t mix = 1, order = 1 - (int32_t)i;
@@ -86,15 +86,22 @@ int main(void) {
         memcpy(effect + 0x50, &gain, 4);
         memcpy(effect + 0xb0, &routes, 4);
     }
-    mix_effects_update(r, effects[0], 2);
+    mix_effects_update(r, effects[0], 2, effect_status[0]);
     n = render_frame(r, out);
     CHECK(n == 240 && out[0] == 1024 && out[479] == 1024,
           "the child mix passes through both BufferMixers in processing order before sending to the sink");
     s->pos = 0;
     effects[1][2] = 0;
-    mix_effects_update(r, effects[0], 2);
+    mix_effects_update(r, effects[0], 2, effect_status[0]);
     n = render_frame(r, out);
     CHECK(n == 240 && out[0] == 0 && out[479] == 0, "a disabled BufferMixer stops its route");
+    CHECK(effect_status[0][0] == 0 && effect_status[1][0] == EFFECT_REMOVABLE,
+          "the SDK can remove the disabled effect while the enabled effect remains attached");
+    effects[1][0] = 2;
+    effect_status[1][0] = 0;
+    mix_effects_update(r, effects[0], 2, effect_status[0]);
+    CHECK(effect_status[1][0] == EFFECT_REMOVABLE,
+          "a disabled Aux can release its work buffers even when Aux processing is bypassed");
     s->pos = 0;
     resources[0][0x64] = 0;
     voice_resources_update(r, resources[0], 2);
