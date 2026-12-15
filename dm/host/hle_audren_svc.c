@@ -74,6 +74,7 @@ typedef struct {
     pthread_t tick; int ticking;
     pthread_mutex_t mu;                      // the state below: RequestUpdate writes it, the render thread reads it (never held across the output's wait)
     vstate *v; int nv;
+    uint8_t res_live[RES_MAX];              // only live entries in the guest update have an ID
     float (*res)[MIXBUF];                    // channel resource volumes, RES_MAX × 24
     rmix mix[MIX_MAX]; int nmix;
     rbufmix bufmix[EFFECT_MAX]; unsigned nbufmix;
@@ -214,6 +215,8 @@ static void mix_buffer_effects(ren_t *r, const rmix *mix, int samples) {
 // One frame (r->samples samples at the renderer's rate) into out (interleaved stereo PCM16 at 48000 Hz); returns its frames. r->mu is held.
 static int render_frame(ren_t *r, int16_t *out) {
     int n = r->samples > FRAME_MAX ? FRAME_MAX : r->samples > 0 ? r->samples : 240;
+    unsigned trace_voices = r->trace && atomic_load(&r->frames) % 400 == 0 ? 16 : 0;
+    int trace_mix = trace_voices != 0;
     for (uint32_t b = 0; b < r->mix_capacity; b++) memset(r->mb[b], 0, (size_t)n * sizeof(float));
     for (int i = 0; i < r->nv; i++) {
         vstate *s = &r->v[i];
@@ -221,13 +224,27 @@ static int render_frame(ren_t *r, int16_t *out) {
         voice_render(r, s, n);
         const rmix *d = mix_by_id(r, s->dest);
         unsigned nch = s->nch > 6 ? 6 : s->nch ? s->nch : 1; if (s->fmt == 6) nch = 1;
+        if (trace_voices) {
+            const rwb *w = &s->wb[s->idx];
+            float peak = 0;
+            unsigned routes = 0;
+            for (unsigned c = 0; c < nch; c++) {
+                for (int j = 0; j < n; j++) peak = fmaxf(peak, fabsf(r->tmp[c][j]));
+                if (!d || s->resid[c] >= RES_MAX || !r->res_live[s->resid[c]]) continue;
+                for (unsigned b = 0; b < d->nbuf; b++) routes += r->res[s->resid[c]][b] != 0;
+            }
+            LOG("audren: voice %d format %u channels %u rate %u -> mix %d, %u channel routes, gain %.3f, peak %.5f, played %llu, queued %u [%d,%d) (%llu bytes)",
+                i, s->fmt, nch, s->rate, s->dest, routes, s->vol, peak, (unsigned long long)s->played,
+                s->valid[s->idx], w->start, w->end, (unsigned long long)w->size);
+            trace_voices--;
+        }
         if (!d) continue;
         if (r->trace && !r->traced_high_mix && d->off >= MIXBUF && d->off < r->mix_capacity && s->valid[s->idx]) {
             r->traced_high_mix = 1;
             LOG("audren: active voice %d routed to mix %d at renderer buffer %u of %u", i, d->id, d->off, r->mix_capacity);
         }
         for (unsigned c = 0; c < nch; c++) {
-            if (s->resid[c] >= RES_MAX) continue;
+            if (s->resid[c] >= RES_MAX || !r->res_live[s->resid[c]]) continue;
             const float *rv = r->res[s->resid[c]];
             for (uint32_t b = 0; b < d->nbuf && d->off + b < r->mix_capacity; b++) {
                 float g = s->vol * rv[b]; if (g == 0) continue;
@@ -244,6 +261,16 @@ static int render_frame(ren_t *r, int16_t *out) {
             if (!m->use || dep[k] != depth) continue;
             mix_buffer_effects(r, m, n);
             const rmix *d = mix_by_id(r, m->dest);
+            if (trace_mix) {
+                float peak = 0;
+                unsigned routes = 0;
+                for (unsigned b = 0; b < m->nbuf && m->off + b < r->mix_capacity; b++) {
+                    for (int j = 0; j < n; j++) peak = fmaxf(peak, fabsf(r->mb[m->off + b][j]));
+                    for (unsigned out = 0; d && out < d->nbuf; out++) routes += m->m[b][out] != 0;
+                }
+                LOG("audren: mix %d -> %d, %u routes, %u buffers, gain %.3f, peak %.5f, %u BufferMixers",
+                    m->id, m->dest, routes, m->nbuf, m->vol, peak, r->nbufmix);
+            }
             if (!d) continue;
             for (uint32_t s = 0; s < m->nbuf && m->off + s < r->mix_capacity; s++)
                 for (uint32_t b = 0; b < d->nbuf && d->off + b < r->mix_capacity; b++) {
@@ -393,6 +420,19 @@ static void voice_update(ren_t *r, int i, const uint8_t *vin, uint8_t *out) {
     memcpy(out, &s->played, 8); memcpy(out + 8, &s->consumed, 4); memset(out + 12, 0, 4);
 }
 
+static void voice_resources_update(ren_t *r, const uint8_t *resources, unsigned count) {
+    memset(r->res_live, 0, sizeof r->res_live);
+    for (unsigned k = 0; k < count; k++) {
+        const uint8_t *e = resources + (size_t)k * IN_VRES;
+        if (!e[0x64]) continue;   // UpdateVoiceChannelResourceInParameter only writes the ID for a live resource
+        uint32_t id;
+        memcpy(&id, e, 4);
+        if (id >= RES_MAX) continue;
+        r->res_live[id] = 1;
+        memcpy(r->res[id], e + 4, sizeof r->res[id]);
+    }
+}
+
 static void buffer_mixers_update(ren_t *r, const uint8_t *effects, unsigned count) {
     r->nbufmix = 0;
     for (unsigned i = 0; i < count && r->nbufmix < EFFECT_MAX; i++) {
@@ -440,11 +480,7 @@ static Result request_update(ren_t *r, sf_req *q) {
         st = st == 4 ? 5 : st == 2 ? 3 : st;   // attach / detach as asked
         memcpy(o, &st, 4);
     }
-    for (unsigned k = 0; k < nres; k++) {   // channel resources: 24 destination volumes each
-        const uint8_t *e = ib + o_vres + k * IN_VRES; uint32_t id; memcpy(&id, e, 4);
-        if (id >= RES_MAX) continue;
-        if (e[0x64]) memcpy(r->res[id], e + 4, sizeof r->res[id]); else memset(r->res[id], 0, sizeof r->res[id]);
-    }
+    voice_resources_update(r, ib + o_vres, nres);
     for (unsigned k = 0; k < nvo; k++, o += 0x10)
         if ((int)k < r->nv) voice_update(r, (int)k, ib + o_voice + k * IN_VOICE, o);
     buffer_mixers_update(r, ib + o_voice + voices, ne);

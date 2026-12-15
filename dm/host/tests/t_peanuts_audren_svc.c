@@ -43,9 +43,14 @@ int main(void) {
     r->mix_capacity = 55; r->mb = calloc(r->mix_capacity, sizeof *r->mb);
     static int16_t wave[480]; for (int i = 0; i < 480; i++) wave[i] = 16384;   // 0.5, mono
     vstate *s = &r->v[0];
-    s->use = 1; s->play = 0; s->fmt = 2; s->rate = 48000; s->nch = 1; s->pitch = 1; s->vol = 1; s->dest = 2; s->resid[0] = 5;
+    s->use = 1; s->play = 0; s->fmt = 2; s->rate = 48000; s->nch = 1; s->pitch = 1; s->vol = 1; s->dest = 2; s->resid[0] = 0;
     s->wb[0] = (rwb){(uint64_t)(uintptr_t)wave, sizeof wave, 0, 0, 0, 480, 0, 0}; s->valid[0] = 1;
-    r->res[5][0] = 1.0f;                                     // the voice into mix 2's buffer 0
+    uint8_t resources[2][IN_VRES] = {{0}};
+    float gain = 1.0f;  // live resource 0 into mix 2's buffer 0; the unused record has no ID
+    resources[0][0x64] = 1;
+    memcpy(resources[0] + 4, &gain, 4);
+    voice_resources_update(r, resources[0], 2);
+    CHECK(r->res_live[0] && r->res[0][0] == 1.0f, "an unused resource cannot clear live resource zero");
     r->nmix = 3;
     mix_set(&r->mix[0], 0, -1, 2, 0, 1.0f);                  // the final mix: buffers 0, 1
     mix_set(&r->mix[1], 1, 0, 1, 2, 1.0f);                   // mix 1 -> final: buffer 2 into 0 and 1, halves
@@ -91,6 +96,9 @@ int main(void) {
     n = render_frame(r, out);
     CHECK(n == 240 && out[0] == 0 && out[479] == 0, "a disabled BufferMixer stops its route");
     s->pos = 0;
+    resources[0][0x64] = 0;
+    voice_resources_update(r, resources[0], 2);
+    CHECK(!r->res_live[0], "a released channel resource is no longer live");
     // an absurd channel count from the game: silence, no division by zero (wb_len)
     s->nch = 0x80000000u;
     n = render_frame(r, out);
