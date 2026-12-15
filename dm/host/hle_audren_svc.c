@@ -70,8 +70,10 @@ typedef struct {
     float (*res)[MIXBUF];                    // channel resource volumes, RES_MAX × 24
     rmix mix[MIX_MAX]; int nmix;
     int sink_n; int8_t sink_in[6];
-    int logged;
-    float mb[MIXBUF][FRAME_MAX], tmp[6][FRAME_MAX];   // the mix buffers of a frame, a voice's decoded channels
+    int logged, trace, traced_high_mix;
+    uint32_t mix_capacity;
+    float (*mb)[FRAME_MAX];                 // the renderer's mix buffers shared by all mixes
+    float tmp[6][FRAME_MAX];               // a voice's decoded channels
     int16_t pcm[NBUF][FRAME_MAX * 2]; gbuf bufs[NBUF];   // the blocks its output plays from (the output keeps the pointer until the block is released)
 } ren_t;
 static ren_t g_ren[REN_MAX * 2];
@@ -188,7 +190,7 @@ static int mix_depth(ren_t *r, const rmix *m) {   // hops to a mix with no desti
 // One frame (r->samples samples at the renderer's rate) into out (interleaved stereo PCM16 at 48000 Hz); returns its frames. r->mu is held.
 static int render_frame(ren_t *r, int16_t *out) {
     int n = r->samples > FRAME_MAX ? FRAME_MAX : r->samples > 0 ? r->samples : 240;
-    for (int b = 0; b < MIXBUF; b++) memset(r->mb[b], 0, (size_t)n * sizeof(float));
+    for (uint32_t b = 0; b < r->mix_capacity; b++) memset(r->mb[b], 0, (size_t)n * sizeof(float));
     for (int i = 0; i < r->nv; i++) {
         vstate *s = &r->v[i];
         if (!s->use || s->play != 0 || (s->fmt != 2 && s->fmt != 6)) continue;
@@ -196,10 +198,14 @@ static int render_frame(ren_t *r, int16_t *out) {
         const rmix *d = mix_by_id(r, s->dest);
         unsigned nch = s->nch > 6 ? 6 : s->nch ? s->nch : 1; if (s->fmt == 6) nch = 1;
         if (!d) continue;
+        if (r->trace && !r->traced_high_mix && d->off >= MIXBUF && d->off < r->mix_capacity && s->valid[s->idx]) {
+            r->traced_high_mix = 1;
+            LOG("audren: active voice %d routed to mix %d at renderer buffer %u of %u", i, d->id, d->off, r->mix_capacity);
+        }
         for (unsigned c = 0; c < nch; c++) {
             if (s->resid[c] >= RES_MAX) continue;
             const float *rv = r->res[s->resid[c]];
-            for (uint32_t b = 0; b < d->nbuf && d->off + b < MIXBUF; b++) {
+            for (uint32_t b = 0; b < d->nbuf && d->off + b < r->mix_capacity; b++) {
                 float g = s->vol * rv[b]; if (g == 0) continue;
                 float *dst = r->mb[d->off + b]; const float *src = r->tmp[c];
                 for (int j = 0; j < n; j++) dst[j] += src[j] * g;
@@ -212,8 +218,8 @@ static int render_frame(ren_t *r, int16_t *out) {
         for (int k = 0; k < r->nmix; k++) {
             const rmix *m = &r->mix[k]; rmix *d;
             if (!m->use || dep[k] != depth || !(d = mix_by_id(r, m->dest))) continue;
-            for (uint32_t s = 0; s < m->nbuf && m->off + s < MIXBUF; s++)
-                for (uint32_t b = 0; b < d->nbuf && d->off + b < MIXBUF; b++) {
+            for (uint32_t s = 0; s < m->nbuf && m->off + s < r->mix_capacity; s++)
+                for (uint32_t b = 0; b < d->nbuf && d->off + b < r->mix_capacity; b++) {
                     float g = m->vol * m->m[s][b]; if (g == 0) continue;
                     float *dst = r->mb[d->off + b]; const float *src = r->mb[m->off + s];
                     for (int j = 0; j < n; j++) dst[j] += src[j] * g;
@@ -224,7 +230,7 @@ static int render_frame(ren_t *r, int16_t *out) {
     memset(l, 0, (size_t)n * sizeof(float)); memset(rr, 0, (size_t)n * sizeof(float));
     if (fin && r->sink_n > 0) {
         float fv = fin->vol; const float *ch[6] = {0};
-        for (int i = 0; i < r->sink_n && i < 6; i++) { int ix = r->sink_in[i]; if (ix >= 0 && (uint32_t)ix < fin->nbuf && fin->off + ix < MIXBUF) { ch[i] = r->mb[fin->off + ix]; } }
+        for (int i = 0; i < r->sink_n && i < 6; i++) { int ix = r->sink_in[i]; if (ix >= 0 && (uint32_t)ix < fin->nbuf && fin->off + ix < r->mix_capacity) { ch[i] = r->mb[fin->off + ix]; } }
         for (int j = 0; j < n; j++) {
             float a = ch[0] ? ch[0][j] : 0, b = ch[1] ? ch[1][j] : (r->sink_n == 1 ? a : 0);
             if (r->sink_n >= 3) { float c = ch[2] ? ch[2][j] * 0.707f : 0; a += c; b += c; }
@@ -288,7 +294,8 @@ static void ren_close(ren_t *r) {
         if (r->ticking) pthread_join(r->tick, NULL);
         LOG("audren: renderer closed (%llu frames)", (unsigned long long)atomic_load(&r->frames));
     }
-    free(r->v); free(r->res); r->v = NULL; r->res = NULL; r->used = 0;
+    free(r->v); free(r->res); free(r->mb);
+    r->v = NULL; r->res = NULL; r->mb = NULL; r->used = 0;
 }
 
 static Result open_renderer(sf_req *q) {
@@ -301,8 +308,14 @@ static Result open_renderer(sf_req *q) {
     if (!r) { pthread_mutex_unlock(&g_ren_mu); LOG("[RED] audren: more than %d renderers open", REN_MAX); return RES_FAIL; }
     r->rate = p[0] > 0 ? p[0] : 48000; r->samples = p[1] > 0 ? p[1] : 240; r->mixbufs = p[2]; r->voices = p[4]; r->limit = 100;
     r->nv = r->voices > 0 && r->voices <= VOICE_MAX ? r->voices : VOICE_MAX;
-    r->v = calloc((size_t)r->nv, sizeof *r->v); r->res = calloc(RES_MAX, sizeof *r->res);
-    if (!r->v || !r->res) die("audren: voice state calloc");
+    // The 24-channel matrices limit a single mix. The renderer can have many such mixes.
+    r->mix_capacity = r->mixbufs > 0 ? (uint32_t)r->mixbufs : MIXBUF;
+    if (r->mix_capacity > MIX_MAX * MIXBUF) r->mix_capacity = MIX_MAX * MIXBUF;
+    r->trace = getenv("DM_AUDREN_TRACE") != NULL;
+    r->v = calloc((size_t)r->nv, sizeof *r->v);
+    r->res = calloc(RES_MAX, sizeof *r->res);
+    r->mb = calloc(r->mix_capacity, sizeof *r->mb);
+    if (!r->v || !r->res || !r->mb) die("audren: renderer state calloc");
     pthread_mutex_init(&r->mu, NULL);
     r->ev_r = hle_new_event(&r->ev_w);
     atomic_store(&r->open, 1);
@@ -392,6 +405,7 @@ static Result request_update(ren_t *r, sf_req *q) {
         if (m->nbuf > MIXBUF) m->nbuf = MIXBUF;
         m->off = off; if (m->use) off += m->nbuf;
     }
+    if (!r->logged && r->trace) LOG("audren: active mixes use %u renderer buffers (capacity %u)", off, r->mix_capacity);
     r->sink_n = 0;
     for (unsigned k = 0; k < ns; k++) {   // the first device sink in use
         const uint8_t *e = ib + o_sink + k * IN_SINK; uint32_t cnt;

@@ -40,6 +40,7 @@ int main(void) {
     CHECK(r != NULL, "a renderer slot");
     r->rate = 48000; r->samples = 240; r->nv = 2;
     r->v = calloc(2, sizeof *r->v); r->res = calloc(RES_MAX, sizeof *r->res);
+    r->mix_capacity = 55; r->mb = calloc(r->mix_capacity, sizeof *r->mb);
     static int16_t wave[480]; for (int i = 0; i < 480; i++) wave[i] = 16384;   // 0.5, mono
     vstate *s = &r->v[0];
     s->use = 1; s->play = 0; s->fmt = 2; s->rate = 48000; s->nch = 1; s->pitch = 1; s->vol = 1; s->dest = 2; s->resid[0] = 5;
@@ -57,18 +58,25 @@ int main(void) {
     CHECK(n == 240, "a frame of 240 samples at 48000 Hz");
     // 0.5 (the wave) x 0.5 (mix 2's volume) x 0.5 (mix 1's matrix) = 0.125 -> 4096 on each side
     CHECK(abs(out[0] - 4096) <= 1 && abs(out[1] - 4096) <= 1 && abs(out[2 * 200] - 4096) <= 1, "the voice reaches the sink through both submixes, the deepest first");
+    // Orochi 2 advertises 55 renderer buffers. A voice can use the last slot of a submix there.
+    r->mix[1].off = 24;
+    r->mix[2].off = 54;
+    n = render_frame(r, out);
+    CHECK(n == 240 && abs(out[0] - 4096) <= 1 && abs(out[479] - 4096) <= 1,
+          "the voice reaches the sink through submix buffers beyond slot 23");
+    s->pos = 0;
     // an absurd channel count from the game: silence, no division by zero (wb_len)
     s->nch = 0x80000000u;
     n = render_frame(r, out);
     CHECK(n == 240, "a voice with channel count 0x80000000 renders a frame");
-    free(r->v); free(r->res); r->v = NULL; r->res = NULL; r->used = 0;
+    free(r->v); free(r->res); free(r->mb); r->v = NULL; r->res = NULL; r->mb = NULL; r->used = 0;
 
     // ---- a renderer opened on a plain session: it lives on the session it moves to the client ----
     uint32_t mgr = 0;
     CHECK(h_sf_Connect(&mgr, "audren:u") == RES_OK && mgr, "audren:u is served by the host");
     int mslot = sf_session_slot(mgr);
     CHECK(mslot >= 0, "the manager's session has a slot");
-    int32_t par[8] = {48000, 240, 24, 0, 16, 1, 0, 0};
+    int32_t par[8] = {48000, 240, 55, 0, 16, 1, 0, 0};
     sf_req q; memset(&q, 0, sizeof q);
     q.name = "audren:u"; q.slot = mslot; q.cmd = 0; q.in = (const uint8_t *)par; q.nin = sizeof par;
     CHECK(dm_audren_serve(&q) == RES_OK && q.move, "OpenAudioRenderer moves a session to the client");
@@ -79,6 +87,8 @@ int main(void) {
     CHECK(dm_audren_serve(&g) == RES_OK && g.nout == 4, "GetSampleRate on the renderer's session");
     memcpy(&rate, g.out, 4);
     CHECK(rate == 48000, "the renderer found by its session answers its own rate");
+    ren_t *opened = ren_find(rslot, 0);
+    CHECK(opened && opened->mix_capacity == 55 && opened->mb, "the service allocates the renderer's full mix buffer count");
     sf_req c; memset(&c, 0, sizeof c); c.name = "audren:r"; c.slot = rslot; c.cmd = SF_CLOSE;
     CHECK(dm_audren_serve(&c) == RES_OK, "the session's close");
     CHECK(ren_find(rslot, 0) == NULL, "the renderer closed with its session");
