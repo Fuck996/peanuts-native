@@ -959,7 +959,33 @@ In the room	当前房间
 Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	移除玩家会断开其游戏连接。被移除的玩家可以重新加入。
 To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	请通过游戏内菜单离开房间。房主结束游戏时，所有玩家都会离开房间。
 Joined just now	刚刚加入
-Ready for local play	可以本地联机
+Ready for local play	本地联机已就绪
+No Wi-Fi	未连接 Wi-Fi
+Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.	请先连接 Wi-Fi 或开启手机热点，其他玩家需连接同一网络。
+No rooms on this Wi-Fi yet	此 Wi-Fi 上暂无房间
+Join	加入
+Join with code or address	通过房间代码或地址加入
+Checking this game's mods for local play	正在检查本地联机所用的模组
+Room open	已开放
+Room full	已满
+Not open	尚未开启
+Other mods	模组不一致
+Other version	游戏版本不一致
+Other Peanuts	应用版本不兼容
+Other game	游戏不同
+Local room: build first	请先构建游戏
+%1$d of %2$d players	%1$d / %2$d 名玩家
+%1$s room	%1$s 个房间
+%1$s rooms	%1$s 个房间
+%1$s players	%1$s 名玩家
+Room %1$s added. It shows up when the game looks for rooms.	已添加房间 %1$s。游戏内搜索房间时即可看到。
+Type the room code or the address the host sees.	请输入房主看到的房间代码或地址。
+That address is not complete. It looks like 192.168.x.y.	地址不完整，格式示例为 192.168.x.y。
+That address is on the internet, not on this Wi-Fi.	这是公网地址。请输入同一 Wi-Fi 上的地址。
+That code has a letter codes don't use. Check it with the host.	房间代码中有无效字符，请向房主确认。
+That's an online room code. Online play comes later.	这是在线联机房间代码。请在此输入本地联机的房间代码或地址。
+Room codes have 5 to 12 characters.	房间代码由 5 至 12 个字符组成。
+That isn't a room code. Check it with the host.	房间代码无效，请向房主确认。
 Create or join a room in the game's local play.	在游戏的本地联机菜单中创建或加入房间。
 For a room the list does not show	用于加入列表中未显示的房间
 Everyone needs the same Wi-Fi. If a room does not show up, a phone's hotspot works.	所有玩家需连接同一 Wi-Fi。若看不到房间，可以改用手机热点。

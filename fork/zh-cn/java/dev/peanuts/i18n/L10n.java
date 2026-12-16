@@ -88,6 +88,12 @@ public final class L10n {
         return Catalog.TEXT.getOrDefault(s, s);
     }
 
+    /** Use a context-specific catalog key while keeping the original fallback label. */
+    public static String tr(String key, String fallback) {
+        if (!usesSimplifiedChinese(Locale.getDefault())) return fallback;
+        return Catalog.TEXT.getOrDefault(key, fallback);
+    }
+
     /** Format translated UI templates without altering the supplied data. */
     public static String format(String template, Object... args) {
         return String.format(Locale.getDefault(), tr(template), args);

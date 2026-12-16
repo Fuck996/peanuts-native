@@ -161,15 +161,36 @@ def localize_pause_menu(text, name, replace):
             ('text(c, title, 12, Look.TAN', f'text(c, {L}.tr(title), 12, Look.TAN'),
             ('text(c, title, 17,', f'text(c, {L}.tr(title), 17,'),
             ('text(c, line, 12, Look.TAN', f'text(c, {L}.tr(line), 12, Look.TAN'),
+            ('text(c, codeLine,', f'text(c, {L}.tr(codeLine),'),
+            ('text(c, LocalText.CODE_FOR,', f'text(c, {L}.tr(LocalText.CODE_FOR),'),
+            ('new StringBuilder("Room code")', f'new StringBuilder({L}.tr("Room code"))'),
+            ('spelled + ". " + LocalText.CODE_FOR', f'spelled + ". " + {L}.tr(LocalText.CODE_FOR)'),
+            ('title + ". " + line', f'{L}.tr(title) + ". " + {L}.tr(line)'),
+            ('title + ", " + count + " " + unit : title',
+             f'{L}.format("%1$s, %2$s", {L}.tr(title), {L}.format("%1$s " + unit, count)) : {L}.tr(title)'),
+            ('LocalText.CODE_BUTTON + ". " + LocalText.CODE_SUB', f'{L}.tr(LocalText.CODE_BUTTON) + ". " + {L}.tr(LocalText.CODE_SUB)'),
             ('text(c, LocalText.SAME_WIFI,', f'text(c, {L}.tr(LocalText.SAME_WIFI),'),
             ('entry(c, null, LocalText.NO_ROOMS,', f'entry(c, null, {L}.tr(LocalText.NO_ROOMS),'),
             ('entry(c, "#", LocalText.CODE_BUTTON, false, LocalText.CODE_SUB)',
              f'entry(c, "#", {L}.tr(LocalText.CODE_BUTTON), false, {L}.tr(LocalText.CODE_SUB))'),
+            ("LocalText.room(name)", f'{L}.format("%1$s\'s room", name)'),
+            ('LocalText.players(f.txt.count, f.txt.max)',
+             f'f.txt.max <= 0 ? {L}.tr(LocalText.NOT_OPEN) : {L}.format("%1$d of %2$d players", f.txt.count, f.txt.max)'),
+            ('!open ? LocalText.MARK_NOT_OPEN : full ? LocalText.MARK_FULL : LocalText.MARK_OPEN;',
+             f'!open ? LocalText.MARK_NOT_OPEN : full ? {L}.tr("Room full", LocalText.MARK_FULL) : {L}.tr("Room open", LocalText.MARK_OPEN);'),
+            ('if (mark != null) r.addView(pill(c, mark,',
+             f'mark = "Build first".equals(mark) ? {L}.tr("Local room: build first", mark) : {L}.tr(mark);\n'
+             f'        if (mark != null) r.addView(pill(c, mark,'),
+            ('LocalText.codeAdded(RoomCode.encode(at.ip, at.port))',
+             f'{L}.format("Room %1$s added. It shows up when the game looks for rooms.", RoomCode.encode(at.ip, at.port))'),
+            ('pill(c, "Host",', f'pill(c, {L}.tr("Host"),'),
             ('w.name(), name.isEmpty(), w.self ? "This device" : joined',
              f'name.isEmpty() ? {L}.tr(w.name()) : w.name(), name.isEmpty(), w.self ? {L}.tr("This device") : {L}.tr(joined)'),
             ('TextView t = text(c, s, 12, color, false);', f'TextView t = text(c, {L}.tr(s), 12, color, false);'),
             ('TextView rm = text(c, "Remove",', f'TextView rm = text(c, {L}.tr("Remove"),'),
         ]
+    elif name == 'LocalStart.java':
+        pairs = [('Toasts.makeText(a, LocalText.CHECKING_MODS,', f'Toasts.makeText(a, {L}.tr(LocalText.CHECKING_MODS),')]
     elif name == 'OnlineCard.java':
         pairs = [('t.setText(s);', f'{D}.set(t, s);')]
     else:

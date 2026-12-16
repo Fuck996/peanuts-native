@@ -102,6 +102,8 @@ class Routes(unittest.TestCase):
         players = (JAVA/'dev/peanuts/ingame/PlayersTab.java').read_text()
         self.assertIn('entry(c, initial(met.get(i)), met.get(i), false, null)', players)
         self.assertIn('t.setText(s);', players)
+        self.assertIn('L10n.tr(codeLine)', players)
+        self.assertIn('L10n.format("%1$d of %2$d players", f.txt.count, f.txt.max)', players)
         menu = (JAVA/'dev/nxnative/android/InGamePanel.java').read_text()
         self.assertIn('DisplayZh.set(n, notes[i]);', menu)
         fg = (JAVA/'dev/peanuts/smooth/DevView.java').read_text()
