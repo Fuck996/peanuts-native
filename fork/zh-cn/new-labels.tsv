@@ -1273,3 +1273,4 @@ It is kept on this device and used for all games.	皮肤会保存在此设备上
  Your designs %1$s are replaced by the file's.	现有设计 %1$s 将替换为文件中的版本。
  Left out, as there is no place for them here: %1$s.	以下控件在本布局中没有对应位置，已跳过：%1$s。
  Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.	此文件由较新版本的 Peanuts Native 创建。此版本暂不支持的内容会保留，并在导出时一并写入。
+Default (Game owned)	默认（由游戏决定）

@@ -30,6 +30,10 @@ sys_resource	0x0
 # the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
 address_space	39
 
+# ---- Frame rate ----
+# Keep the game's pacing unless the player picks a presentation limit.
+fps_limit	0
+
 # ---- Shader split ----
 shader_groups	/nativeNXx64/=nativenxx64
 shader_note	Resident Evil Revelations shaders

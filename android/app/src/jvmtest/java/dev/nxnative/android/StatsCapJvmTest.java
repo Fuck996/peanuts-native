@@ -43,6 +43,14 @@ public final class StatsCapJvmTest {
         check(!kirby.optInPresentRate() && kirby.ownedByDefault, "Kirby: fps_owned_default, not opt-in present pacing");
         check(FrameRateCaps.defaultLimit(line("0100000000000001", "thirty", "", "30")) == 30, "caps with no 60: 30");
         check(FrameRateCaps.defaultLimit(line("0100000000000002", "twenty", "", "20")) == FrameRateCaps.GAME_OWNED, "neither 60 nor 30: Game owned");
+        Profile optional = line("0100643002136000", "Resident Evil Revelations", "0", "", "", "", "");
+        check(optional.optionalFpsLimit && FrameRateCaps.limited(optional), "an explicit zero enables player-selected limits");
+        check(FrameRateCaps.defaultLimit(optional) == FrameRateCaps.GAME_OWNED, "no saved choice uses the game's pacing");
+        check(FrameRateCaps.contains(FrameRateCaps.paceOffered(optional, 60), 30), "30 fps is selectable");
+        check(FrameRateCaps.migrateSaved(optional, "target", 0).cap == FrameRateCaps.GAME_OWNED,
+                "a previous Game owned choice still means no limit");
+        check(!line("0100000000000003", "no limit row", "", "", "", "", "").optionalFpsLimit,
+                "a missing profile row does not enable the player limit list");
         Profile plain = line("0100000000000003", "limit 30", "30", "", "", "", "");
         check(!FrameRateCaps.ownedBefore(plain) && !FrameRateCaps.ownedBefore(null), "a profile's own fps_limit stays its default");
         check(so2r.fpsMode(0) == 0 && so2r.fpsMode(FrameRateCaps.GAME_OWNED) == FrameRateCaps.GAME_OWNED, "Star Ocean: 60 and Game owned are its modes");

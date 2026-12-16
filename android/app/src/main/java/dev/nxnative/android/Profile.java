@@ -37,6 +37,7 @@ final class Profile {
     boolean elapsedFrameStep; // PEANUTS: Android hooks derive game time from elapsed time.
     boolean ownedByDefault;   // PEANUTS: game.tsv fps_owned_default 1: Game owned until the player picked a rate before 0.1.8; it starts at 60 fps now (FrameRateCaps.defaultLimit)
     int fpsLimit;   // game.tsv fps_limit (build.gradle fpsLimitOf): the host's frame limit by default, frames a second (0 = none); the launcher offers a frame limit for it (Prefs.limited)
+    boolean optionalFpsLimit;   // explicit fps_limit 0 offers player limits without applying one by default
     String fpsLockerPlan = "";
     String fpsModes = "";   // explicit supported numeric rates; Game owned is always available
     String fpsPlan120 = "";   // static timing plan, selected at launch only
@@ -522,6 +523,7 @@ final class Profile {
             p.decoupled = c.length > 13 && c[13].equals("1");
             p.drs = c.length > 14 && c[14].equals("1");
             try { p.fpsLimit = c.length > 15 && !c[15].isEmpty() ? Math.max(0, Integer.parseInt(c[15])) : 0; } catch (NumberFormatException e) { p.fpsLimit = 0; }
+            p.optionalFpsLimit = c.length > 15 && c[15].equals("0");
             p.dlss = c.length > 16 && c[16].equals("1");
             p.presentOnly = c.length > 17 && c[17].equals("1");
             p.steps = c.length > 18 && c[18].equals("1");
