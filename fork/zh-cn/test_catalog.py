@@ -79,6 +79,9 @@ public final class CatalogSmoke {
             if (!"当前：正在生成插帧。".equals(L10n.tr("Now: generating"))) throw new AssertionError("Raw LSFG state");
             if (!"不透明度 75%".equals(L10n.format("Opacity %1$d %%", 75))) throw new AssertionError("Control opacity");
             if (!"已满".equals(L10n.tr("Room full", "Full"))) throw new AssertionError("Room status");
+            if (!"本地联机".equals(L10n.tr("Play together"))) throw new AssertionError("Library bottom-screen multiplayer");
+            if (!"连接同一 Wi-Fi 或手机热点，即可尝试本地联机。".equals(L10n.tr("With others on this Wi-Fi or a phone's hotspot. Not tested yet."))) throw new AssertionError("Library bottom-screen multiplayer description");
+            if (!"附近有 3 个房间".equals(L10n.format("%1$d rooms nearby", 3))) throw new AssertionError("Library bottom-screen room count");
             if (!"通过房间代码或地址加入".equals(L10n.tr("Join with code or address"))) throw new AssertionError("Join local room");
             if (!"2 / 8 名玩家".equals(L10n.format("%1$d of %2$d players", 2, 8))) throw new AssertionError("Room occupancy");
             if (!"已添加房间 C008M。游戏内搜索房间时即可看到。".equals(L10n.format("Room %1$s added. It shows up when the game looks for rooms.", "C008M"))) throw new AssertionError("Room code preserved");

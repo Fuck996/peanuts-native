@@ -93,6 +93,16 @@ class Routes(unittest.TestCase):
             mods = (JAVA/'dev/peanuts/ui/ModCatalogUi.java').read_text()
             self.assertIn('L10n.format("Get %1$s", e.name)', mods)
 
+    def test_bottom_screen_local_multiplayer_text(self):
+        bottom = (JAVA/'dev/peanuts/ui/BottomPanel.java').read_text()
+        self.assertIn('DisplayZh.set(t, has ? s : "");', bottom)
+        self.assertIn('cardTogetherLine, cardTogetherLine, together ? PlayTogetherCard.line(', bottom)
+        card = (JAVA/'dev/peanuts/ui/PlayTogetherCard.java').read_text()
+        self.assertIn('L10n.format("%1$d rooms nearby", n)', card)
+        sheet = (JAVA/'dev/peanuts/local/PlayTogether.java').read_text()
+        self.assertIn('L10n.format("%1$s, on this Wi-Fi", g.name)', sheet)
+        self.assertIn('L10n.format("%1$d rooms nearby", count)', sheet)
+
     def test_pause_menu_keeps_data_and_localizes_live_text(self):
         pause = (JAVA/'dev/peanuts/ingame/PeanutsTab.java').read_text()
         self.assertIn('DisplayZh.set(h, s)', pause)

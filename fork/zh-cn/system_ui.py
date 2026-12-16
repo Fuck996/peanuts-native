@@ -4,6 +4,18 @@ L = 'dev.peanuts.i18n.L10n'
 
 
 LIBRARY = {
+    'PlayTogetherCard.java': [
+        ('return n == 1 ? "1 room nearby: " + name + "\'s room" : n + " rooms nearby";',
+         'return n == 1 ? L10n.format("1 room nearby: %1$s", L10n.format("%1$s\'s room", name)) : L10n.format("%1$d rooms nearby", n);'),
+    ],
+    'PlayTogether.java': [
+        ('LocalText.where(g.name)',
+         'L10n.format("%1$s, on this Wi-Fi", g.name)'),
+        ('.setNegativeButton(LocalText.CLOSE,',
+         '.setNegativeButton(L10n.tr(LocalText.CLOSE),'),
+        ('String n = LocalText.nearby(RoomBrowser.nearby(rooms, titleId));',
+         'int count = RoomBrowser.nearby(rooms, titleId);\n            String n = count < 1 ? null : count == 1 ? L10n.tr("1 room nearby") : L10n.format("%1$d rooms nearby", count);'),
+    ],
     'BottomPanel.java': [
         ('"Companion " + k.companion', 'L10n.format("Companion %1$s", k.companion)'),
         ('cardMark.setContentDescription(k.state)', 'cardMark.setContentDescription(L10n.tr(k.state))'),

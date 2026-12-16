@@ -625,6 +625,20 @@ Room code or address	房间代码或地址
 Rooms nearby	附近房间
 Rooms on this Wi-Fi	此 Wi-Fi 上的房间
 Host a room	创建房间
+Play together	本地联机
+Join a room	加入房间
+Play together on this Wi-Fi	在同一 Wi-Fi 下联机
+Play this game with others on the same Wi-Fi. Start it with Play and use the game's own local play, or host or join a room here. Every device plays its own copy with its own save.	连接同一 Wi-Fi 后即可一起游玩。可启动游戏并使用游戏内的本地联机，也可在这里创建或加入房间。每台设备都需有游戏，并各自使用自己的存档。
+With others on this Wi-Fi or a phone's hotspot. Tested with 2 players.	连接同一 Wi-Fi 或手机热点联机，已通过双人测试。
+With others on this Wi-Fi or a phone's hotspot. Not tested yet.	连接同一 Wi-Fi 或手机热点，即可尝试本地联机。
+Others on your Wi-Fi join you	同一 Wi-Fi 下的玩家可加入你的房间
+Every device needs the game ready and its own save. Playing over the internet comes later.	每台设备都需准备好游戏及自己的存档。互联网联机功能将在后续提供。
+Link Play stays off for a game started from here.	从这里启动游戏时，Link Play 保持关闭。
+Or just press Play, then create or join a room in the game.	也可以直接启动游戏，再在游戏内创建或加入房间。
+%1$s, on this Wi-Fi	%1$s · 同一 Wi-Fi
+1 room nearby	附近有 1 个房间
+1 room nearby: %1$s	附近有 1 个房间：%1$s
+%1$d rooms nearby	附近有 %1$d 个房间
 Hosting a room	正在创建房间
 Room not open yet	房间尚未开启
 Room reached	已连接房间
