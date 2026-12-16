@@ -15,8 +15,11 @@ def patch(file, old, new):
 
 base = "android/app/src/main/java/dev/peanuts/"
 patch(base + "ui/GameSheet.java",
-      "if (title == null || !PeanutsPrefs.directNsp(a) || title.base == null",
-      'if (title == null || (!PeanutsPrefs.directNsp(a) && !"010019D01D736000".equals(title.titleId)) || title.base == null')
+      "    private String nupForPrograms() {\n",
+      '    private String nupForPrograms() {\n        if ("010019D01D736000".equals(titleId)) return null;\n')
+patch(base + "ui/GameSheet.java",
+      "private boolean isDirectBuild() {\n        if (title == null || !PeanutsPrefs.directNsp(a) || title.base == null",
+      'private boolean isDirectBuild() {\n        if (title == null || (!PeanutsPrefs.directNsp(a) && !"010019D01D736000".equals(title.titleId)) || title.base == null')
 p = base + "build/BuildService.java"
 patch(p, "    private File stepImport(BuildRequest r) throws IOException {\n", """    private static boolean san8rAsia(BuildRequest r) { return "010019D01D736000".equals(r.titleId); }
 
@@ -36,10 +39,15 @@ patch(p, "    private File stepImport(BuildRequest r) throws IOException {\n", "
 """)
 patch(p, "if (takeOk && NspDirect.upToDate(r.base, desired))",
       "if (takeOk && NspDirect.upToDate(r.base, desired) && san8rDirectReady(r, r.base))")
-patch(p, "if (!again && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs) && directTakes(r, inputs))",
-      "if (!again && (dev.peanuts.PeanutsPrefs.directNsp(this) || san8rAsia(r)) && NspDirect.canDirect(inputs) && directTakes(r, inputs))")
+patch(p, "if (!again && importId(r).equals(r.titleId) && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs) && directTakes(r, inputs))",
+      "if (!again && importId(r).equals(r.titleId) && (dev.peanuts.PeanutsPrefs.directNsp(this) || san8rAsia(r)) && NspDirect.canDirect(inputs) && directTakes(r, inputs))")
 patch(p, "if (NspDirect.upToDate(directDir, inputs))",
       "if (NspDirect.upToDate(directDir, inputs) && san8rDirectReady(r, directDir))")
+
+# Asia already supplies the paired ExeFS in direct mode. Keep the upstream NUP
+# fallback for other multi-program titles and the update/DLC choice check for all.
+patch(p, "String others = BuildPipeline.otherPrograms(r.titleId);\n        if (!others.isEmpty()) {",
+      "String others = BuildPipeline.otherPrograms(r.titleId);\n        if (!san8rAsia(r) && !others.isEmpty()) {")
 
 # Recover the second rewrite only for input that has a second program, never for a solo NUP/dump.
 patch("android/app/src/ondevice/java/dev/nxnative/android/Job.java",

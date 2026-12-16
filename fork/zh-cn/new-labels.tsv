@@ -33,7 +33,7 @@ Overview	概览
 Games	游戏
 Credits	制作人员
 Licenses	许可证
-Peanuts cracked	已完成构建的游戏
+Peanuts cracked	Peanuts 积分
 Bananas Popped	已完成构建的游戏
 All	全部
 With a dual-screen companion	具有双屏伴侣
@@ -1073,3 +1073,203 @@ Closer	缩小间距
 Wider	增大间距
 No name	未命名
 Keep this screen on, or everyone leaves the room.	请保持屏幕亮起，否则所有玩家都会离开房间。
+TOTAL	累计时长
+LAST RUN	上次时长
+LAST PLAYED	上次游玩
+TODAY	今天
+YESTERDAY	昨天
+%1$dD AGO	%1$d 天前
+MMM d	M月d日
+Last played %1$d days ago	上次游玩于 %1$d 天前
+Last played on %1$s	上次游玩于 %1$s
+%1$s cracked	已获得 %1$s 个 Peanuts
+%1$s, reached	%1$s，已达成
+Companion %1$s	双屏组件 %1$s
+Queued	已排队
+Queued, %1$s	已排队，%1$s
+ of 	／
+A fix is ready	有可用修复
+Update…	更新…
+Rebuild…	重新构建…
+, for later	，已暂缓
+%1$s, %2$s	%1$s，%2$s
+Update %1$s found	发现更新 %1$s
+Update %1$s and 1 add-on found	发现更新 %1$s 和 1 个追加内容
+Update %1$s and %2$d add-ons found	发现更新 %1$s 和 %2$d 个追加内容
+An add-on found	发现 1 个追加内容
+%1$d add-ons found	发现 %1$d 个追加内容
+the game at %1$s	游戏本体 %1$s
+the game	游戏本体
+update %1$s	更新 %1$s
+%1$d DLC	%1$d 个 DLC
+ and 	和
+, 	、
+Found %1$s.	找到%1$s。
+ This app supports %1$s.	此应用支持 %1$s 版。
+The build of %1$s stops. What it made so far is kept, and the next build goes on from there.	停止构建《%1$s》后，已完成的部分会保留，下次可从这里继续。
+Builds shows how far it is.	可在构建页面查看进度。
+%1$s. It goes on with the screens off.	%1$s。关闭屏幕后仍会继续。
+in progress	进行中
+making the game	正在转译游戏
+installing the dual-screen companion	正在安装双屏组件
+Find: %1$s	搜索：%1$s
+View: %1$s. Press for the next view, hold to choose	视图：%1$s。点按切换，长按选择。
+Console language	主机语言
+FAQ	常见问题
+Fix the saves folder	修复存档文件夹
+Adds frames between the game's own	在游戏的原始帧之间插入生成帧
+The game's own frames only	仅显示游戏原始帧
+On or off is kept for this game. The other choices count for every game.	帧生成的开关按游戏保存，其余选项适用于所有游戏。
+Saves folder	存档文件夹
+Saves folder out of reach	无法访问存档文件夹
+Game's save folder gone	游戏存档文件夹已丢失
+A game's save folder is gone	找不到游戏的存档文件夹
+Not a saves folder	请选取存放所有游戏存档的文件夹
+Use the app's copy	使用应用内的副本
+Start a new save	新建存档
+Turn off anyway	仍要关闭
+Turn off without copying?	跳过复制并关闭？
+Turn off the saves folder?	停用存档文件夹？
+Saves folder not changed	存档文件夹未更改
+Saves folder set	已设置存档文件夹
+Saves folder turned off	已停用存档文件夹
+The saves folder was not changed.	存档文件夹未更改。
+the app's storage	应用存储空间
+never	从未保存
+Copying the save	正在复制存档
+Copying the saves	正在复制存档
+Copying the saves you chose	正在复制选中的存档
+The save was not copied: %1$s	存档复制失败：%1$s
+Two different saves	两份存档不同
+Keep the one played until now	保留一直在玩的存档
+Keep the one there	保留目标位置的存档
+Keep the newer one	保留较新的存档
+Keep the older one	保留较旧的存档
+%1$s has a different save in each place.	《%1$s》在两处各有一份不同的存档。
+Played until now, in %1$s: saved %2$s	一直在玩的存档位于 %1$s，保存时间为 %2$s
+In %1$s: saved %2$s	另一份位于 %1$s，保存时间为 %2$s
+ (newer)	（较新）
+The one you keep plays. Nothing is deleted: a save copied over is backed up first.	游戏会读取选中保留的存档。任何存档都不会删除，覆盖前会先备份。
+The times come from the save's files, and a folder that another app or a sync app writes can keep old times, so check them.	上面显示的是存档文件的时间。其他应用或同步工具可能保留旧时间，请核对后再选择。
+Keep the one played until now: it is copied into %1$s, and the one there is backed up first (the game's Saves tab › Restore saves lists it).	如果保留一直在玩的存档，应用会先备份 %1$s 中的存档，再把选中的存档复制进去。可在游戏的「存档 › 恢复存档」中找到备份。
+Keep the one in %1$s: nothing is copied.	如果保留 %1$s 中的存档，应用将跳过复制。
+Either way, the save in %1$s stays as it is.	两种选择都会保留 %1$s 中的原存档。
+Copied: %1$s. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	已复制：%1$s。原存档已备份，可在游戏的「存档 › 恢复存档」中找到。
+Not copied: %1$s. %2$s	未能复制：%1$s。%2$s
+ The one played until now is still where it was, and plays.	游戏会继续读取原位置的存档。
+%1$s, in a folder named after its title ID	%1$s 中以游戏 ID 命名的文件夹
+Each game's save goes into %1$s, once you have chosen which save plays for the games below.	为下列游戏选定要使用的存档后，各游戏的存档会放入 %1$s。
+Each game's save is now in %1$s.	各游戏的存档现已放入 %1$s。
+Copied: %1$s. The old copies stay where they were: nothing was deleted.	已复制：%1$s。原位置的副本已保留。
+Already there, the same save: %1$s.	目标位置已有相同的存档：%1$s。
+A different save in each place: %1$s. You choose next which one plays.	以下游戏在两处的存档不同：%1$s。接下来请选择要继续使用的存档。
+A game with its own save folder (its Folders) keeps that one.	单独设置了存档文件夹的游戏会继续使用各自的文件夹。
+Not while the AYN Thor's mapping service passes it on	AYN Thor 的映射服务转发按键时无法使用
+Not on this controller	此手柄不支持
+Colors	配色
+Pressed buttons are always white.	按下的按键始终显示为白色。
+Not a color	颜色格式无效
+Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.	配色未更改。请输入 # 加六位数字或 A 到 F 的字母，例如 #F08C14。
+Layout to edit	要编辑的布局
+Save as…	另存为…
+For example Racing	例如赛车
+Save this game's layout as	将此游戏的布局另存为
+Colors for all games	所有游戏的配色
+Opacity	不透明度
+As the others	与其他按键相同
+as the others	与其他按键相同
+Color	颜色
+Editor background	编辑器背景
+What the layout editor and the preview show where the game's picture goes. A game's last picture is kept on your phone when you leave the game.	设置布局编辑器和预览中游戏画面区域的背景。退出游戏时，最后一帧会保存在手机上。
+Not a picture	无法识别图片
+Nothing was changed. Pick a picture, for example a screenshot.	背景未更改。请选择一张图片，例如屏幕截图。
+Layout, colors and skins exported	已导出布局、配色和皮肤
+Skin imported and in use	已导入并应用皮肤
+Layout imported	布局已导入
+Skin	皮肤
+Skins	皮肤
+A skin changes how the controls look. Where they are, their size and what they press stay.	皮肤只影响控件外观，位置、大小和按键映射保持原样。
+In use	使用中
+Without a skin	无皮肤
+Import a skin (.zip)	导入皮肤（.zip）
+A .zip with skin.json and pictures of the controls, from this device	从设备中选取包含 skin.json 和控件图片的 ZIP
+Use	使用
+As for all games: %1$s	跟随所有游戏的设置：%1$s
+%1$s: its own	%1$s 的独立设置
+This game's own	此游戏的独立设置
+Delete %1$s?	删除 %1$s？
+The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	此皮肤会从设备删除。全局控件恢复默认外观，使用此独立皮肤的游戏恢复为全局皮肤。
+Replace %1$s?	替换 %1$s？
+The skin %1$s on this device becomes %2$s.	此设备上的皮肤 %1$s 将替换为 %2$s。
+%1$s imported and in use	已导入并应用 %1$s
+The skin was not imported	皮肤导入失败
+%1$s Nothing was changed.	%1$s。当前设置保持原样。
+It could not be read as a .zip.	无法读取 ZIP 文件
+The layouts for all games and each game, the colors, the settings and the skins in use, as a .pnc file	将全局和各游戏的布局、配色、设置及正在使用的皮肤导出为 .pnc 文件
+A .pnc file, an ARMSX2 profile or skin, a RetroArch overlay or a skin (.zip); pick a profile and its skin together	支持 .pnc、ARMSX2 配置或皮肤、RetroArch 覆盖层及 ZIP 皮肤。可同时选择配置文件和配套皮肤。
+Replace your layout and colors?	替换现有布局和配色？
+Use the RetroArch layout?	应用 RetroArch 布局？
+Use these skins?	使用这些皮肤？
+Get mods	获取模组
+Get	获取
+Installed	已安装
+Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names.	模组由作者的网站提供。Peanuts Native 会用页面所列的版本进行实机测试。
+Tested in Peanuts Native	已在 Peanuts Native 测试
+Peanuts Native hosts none of these files. Get opens the makers' site in your browser.	点按「获取」会在浏览器打开作者的网站，由作者的网站提供下载。
+%1$s, tested in Peanuts Native	%1$s 已在 Peanuts Native 测试
+%1$d mods tested in Peanuts Native	有 %1$d 个模组已在 Peanuts Native 测试
+Open the game's Mods & Cheats again to get mods.	请重新打开游戏的「模组与金手指」，再获取模组。
+Site	网站
+License	许可
+You may download it and install it	可以下载并安装
+Its makers were asked, and allow more	作者已同意更广泛的使用
+Comes from	来源
+Its download page on %1$s, in your browser. Add the zip with Add mod.	在浏览器打开 %1$s 的下载页。下载后通过「添加模组」导入 ZIP 文件。
+Converts it for your version of %1$s when you add it	添加模组时，会将它转换为适用于当前《%1$s》版本的格式
+Works on %1$s	兼容 %1$s
+Works on %1$s with its mod kit	通过模组适配包兼容 %1$s
+Does not work on %1$s	不兼容 %1$s
+Needs a build with mods	需要支持模组的构建
+By %1$s. From %2$s.	作者：%1$s。来源：%2$s。
+%1$s comes from its makers' site, %2$s. Download it there, then open the download with Add mod, or share it with Peanuts Native.	%1$s 由作者的 %2$s 网站提供。下载后通过「添加模组」导入，或将文件分享给 Peanuts Native。
+It was made for another version of %1$s. Its mod kit converts it for yours when you add it.	此模组适用于另一个《%1$s》版本。添加时，适配包会将它转换为当前版本可用的格式。
+Get %1$s	获取 %1$s
+Open the download page	打开下载页面
+No browser	找不到浏览器
+No app here opens web pages. Open %1$s on another device.	当前设备没有可打开网页的应用。请在其他设备打开 %1$s。
+The log could not be shared from here. Settings › Help › Share log sends it.	这里无法分享日志。请前往「设置 › 帮助 › 分享日志」。
+Your save was copied into %1$s (%2$s). The old folder %3$s is kept as it was.	已将存档复制到 %1$s（%2$s），原文件夹 %3$s 已保留。
+Your save could not be copied into %1$s (%2$s). This start plays it where it is, %3$s.	无法将存档复制到 %1$s（%2$s）。本次启动会从 %3$s 读取存档。
+Your saves, %1$s.	你的存档（%1$s）。
+The saves in the app's storage, %1$s. Your saves folder %2$s stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	应用内部的存档（%1$s）。外部存档文件夹 %2$s 会保留。清理后在「设置 › 游戏库」重新选择该文件夹即可继续读取其中的存档。
+Or play the app's own copy, saved %1$s, from before the saves folder was set or last turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is.	也可以继续使用应用内保存于 %1$s 的存档。这份副本来自设置存档文件夹前或上次停用前。应用会保留原副本，并将它复制到设置的存档文件夹供游戏读取。
+Or start a new save there: the game starts with no save.	也可以在那里新建存档，游戏会以没有存档的状态启动。
+Remove the layout %1$s?	移除布局 %1$s？
+This game uses its layout %1$s instead.	此游戏将改用布局 %1$s。
+Color: %1$s	颜色：%1$s
+%1$s: look	%1$s 外观
+%1$s: color	%1$s 颜色
+For all games. A game's own layout is edited on its game page or in the game.	适用于所有游戏。可在游戏详情页或游戏内编辑独立布局。
+Export layout	导出布局
+Import layout	导入布局
+What games find on a console of their own: its keys, its firmware, its language and its clock.	设置游戏使用的主机密钥、固件、语言和时间。
+Load NSP / XCI directly	直接加载 NSP / XCI
+The saves in the app's storage	应用内部的存档
+The layout for all games, the colors and the settings become the file's	全局布局、配色和设置将替换为文件中的内容
+, and so do one game's own layout and settings	，同时替换 1 个游戏的独立布局和设置
+, and so do %1$d games' own layouts and settings	，同时替换 %1$d 个游戏的独立布局和设置
+. Other games keep theirs.	。其他游戏保留各自的布局和设置。
+The layout for all games and the colors become the file's. Games with their own layout keep it.	全局布局和配色将替换为文件中的内容。已有独立布局的游戏会保留自己的布局。
+Use the %1$s profile?	应用 %1$s 配置？
+overlay's	覆盖层中的
+profile's	配置中的
+The layout for all games on this screen becomes the %1$s %2$d controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	本屏幕的全局布局将使用%1$s %2$d 个控件，其他控件会隐藏。配色、其他屏幕以及各游戏的独立布局都会保留。
+Use the skin %1$s?	使用皮肤 %1$s？
+It is kept on this device and used for all games.	皮肤会保存在此设备上，并应用于所有游戏。
+ Its skins come with it: %1$s.	同时导入配套皮肤：%1$s。
+ Its skin %1$s is kept on this device and used for all games.	配套皮肤 %1$s 会保存在设备上，并应用于所有游戏。
+ The skin %1$s on this device is replaced.	将替换设备上的皮肤 %1$s。
+ Your design %1$s is replaced by the file's.	现有设计 %1$s 将替换为文件中的版本。
+ Your designs %1$s are replaced by the file's.	现有设计 %1$s 将替换为文件中的版本。
+ Left out, as there is no place for them here: %1$s.	以下控件在本布局中没有对应位置，已跳过：%1$s。
+ Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.	此文件由较新版本的 Peanuts Native 创建。此版本暂不支持的内容会保留，并在导出时一并写入。

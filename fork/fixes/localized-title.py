@@ -89,8 +89,8 @@ patch(lib, "            if (t.name == null || t.name.isEmpty()) t.name = t.title
                 for (Source u : t.updates) if (!u.nameZh.trim().isEmpty()) { zh = u.nameZh; break; }
             if (zh != null && !zh.trim().isEmpty()) t.name = zh.trim();
 """)
-patch(lib, 'String key = f.getPath() + "|" + f.length() + "|" + f.lastModified();', 'String key = f.getPath() + "|" + f.length() + "|" + f.lastModified() + "|zh-title-v1";')
-patch(lib, "if (a != null) cache.put(k, a);", 'if (a != null && k.endsWith("|zh-title-v1")) cache.put(k, a);')
+# The upstream cache reader already drops entries from earlier probe formats.
+patch(lib, 'PROBE_CACHE_VER = "|v2";', 'PROBE_CACHE_VER = "|v2|zh-title-v1";')
 # Native fixture: an Asian title with a Korean/English entry and Chinese variants.
 test = native+"tests/nup_meta_test.c"
 patch(test, '    uint8_t *icon_en = jpeg(3000), *icon_ja = jpeg(2500), *icon_up = jpeg(2800);', """    strcpy((char *)na + 13 * 0x300, "測試遊戲");

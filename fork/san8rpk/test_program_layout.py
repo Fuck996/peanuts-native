@@ -65,6 +65,13 @@ def main():
     for title in (BASE, ASIA):
         assert any(b["number"] == VERSION and b["display"] == "1.1.3" for b in catalog[title]["builds"])
     assert PEER not in catalog
+    java = root / "android/app/src/main/java/dev/peanuts"
+    sheet = (java / "ui/GameSheet.java").read_text(encoding="utf-8")
+    importer = (java / "build/BuildService.java").read_text(encoding="utf-8")
+    assert 'nupForPrograms() {\n        if ("010019D01D736000".equals(titleId)) return null;' in sheet
+    assert "if (!san8rAsia(r) && !others.isEmpty())" in importer
+    assert "&& NspDirect.canDirect(inputs) && directTakes(r, inputs)" in importer
+
     print("SAN8R: independent catalog entries, standalone and paired layouts passed")
 
 

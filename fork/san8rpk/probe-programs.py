@@ -83,10 +83,10 @@ patch("tests/nsp_fixture.h", "    if (ctl) {   // the control NCA:", """    FxBu
         prec[0x36] = 1; prec[0x37] = 1;
     }
     if (ctl) {   // the control NCA:""")
-patch("tests/nsp_fixture.h", "fx_w16(h + 0x10, ctl ? 2 : 1);",
-      "fx_w16(h + 0x10, 1 + !!ctl + !!peer);")
-patch("tests/nsp_fixture.h", "    if (ctl) fx_put(&cnmt, crec, sizeof crec);",
-      "    if (ctl) fx_put(&cnmt, crec, sizeof crec);\n    if (peer) fx_put(&cnmt, prec, sizeof prec);")
+patch("tests/nsp_fixture.h", "(uint16_t)((ctl ? 2 : 1) + p1));",
+      "(uint16_t)((ctl ? 2 : 1) + (peer != NULL || p1)));")
+patch("tests/nsp_fixture.h", "    if (p1) { uint8_t r1[0x38];",
+      "    if (peer) fx_put(&cnmt, prec, sizeof prec);\n    else if (p1) { uint8_t r1[0x38];")
 patch("tests/nsp_fixture.h", "    if (ticket) {   // a ticket", """    if (peer) { fx_hex(hex, peer->id, 16); snprintf(e[ne].name, sizeof e[ne].name, "%s.nca", hex); e[ne].p = pb.p; e[ne++].n = pb.n; }
     if (ticket) {   // a ticket""")
 patch("tests/nsp_fixture.h", "free(ctlb.p);\n}\nstatic void fx_title(",

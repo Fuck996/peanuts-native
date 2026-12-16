@@ -5,6 +5,7 @@ import argparse, json, re, shutil
 
 from community import apply_community
 from pause_menu import localize_pause_menu
+from system_ui import localize_system_ui
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -133,11 +134,13 @@ def apply():
         p.write_text(t)
         changed.add(p)
 
+    has_system_ui = (JAVA / 'dev/nxnative/android/DefaultSaves.java').is_file()
+
     # Only known dictionary literals at UI call sites; leave persisted values, IDs, comparisons,
     # user-entered names, and protocol strings untouched. Apply to fresh upstream each build.
     methods = r'\.(?:setTitle|setMessage|setPositiveButton|setNegativeButton|setNeutralButton|setContentDescription|setHint|setText|setLabel)\(\s*'
     pattern = re.compile('('+methods+')('+LITERAL+r')(?=\s*[,\)])')
-    toast = re.compile(r'(\bToast\.makeText\(\s*[^,\n]+,\s*)('+LITERAL+r')(?=\s*,)')
+    toast = re.compile(r'(\bToasts?\.makeText\(\s*[^,\n]+,\s*)('+LITERAL+r')(?=\s*,)')
     # Only choice arrays passed to Android display APIs, not arrays used for storage.
     array = re.compile(r'(\.set(?:SingleChoiceItems|MultiChoiceItems|Items)\(\s*)(new (?:String|CharSequence)\[\]\s*\{[^{}]*\}|(?:[A-Za-z_$][\w$]*\.)+[A-Z_][A-Z_0-9]*|(?:items|labels|names|choices))(?=\s*,)')
     skip={'HudSettings.java','Overlay.java'}  # direct text-based logic handled below
@@ -177,8 +180,8 @@ def apply():
         if p.name == 'Library.java':
             t = replace_exact(t, 'findCaption.setText(findText.isEmpty() ? "Find" : findText);',
                               f'findCaption.setText(findText.isEmpty() ? {L}.tr("Find") : findText);', p)
-            t = replace_exact(t, 'R.drawable.ic_search, "Find", "Find a game", null,',
-                              f'R.drawable.ic_search, {L}.tr("Find"), {L}.tr("Find a game"), null,', p)
+            t = replace_exact(t, 'R.drawable.ic_search, "Find", "Find a game",',
+                              f'R.drawable.ic_search, {L}.tr("Find"), {L}.tr("Find a game"),', p)
         if p.parent.name in ('ingame', 'launch'):
             t = localize_play_session(t, p)
         # Format only known UI phrases at their display call sites, not stored values.
@@ -239,6 +242,7 @@ def apply():
             t=t.replace('t.setText(title);', f'{D}.set(t, title);').replace('b.setText(names[i]);', f'{D}.set(b, names[i]);').replace('name.setText("Items");', f'{D}.set(name, "Items");')
             t=t.replace('.setTitle(title)',f'.setTitle({L}.tr(title))').replace('.setNegativeButton("Cancel",',f'.setNegativeButton({L}.tr("Cancel"),')
         t = localize_pause_menu(t, p.name, replace_exact)
+        t = localize_system_ui(t, p, replace_exact, has_system_ui)
         # A fully qualified expression can be shadowed by a local variable named
         # "dev" (e.g. AdvancedPage and UserSaves). Import the adapter types instead.
         imports = []

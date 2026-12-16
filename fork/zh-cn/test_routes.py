@@ -79,6 +79,20 @@ class Routes(unittest.TestCase):
         self.assertIn('DisplayZh.set(fpsSource, displayed >= 0 ? "Displayed FPS" : "Game FPS");', stats)
         self.assertIn('1000f / rate', stats)
         self.assertIn('setShown(StatsConfig.preset(k))', stats)
+    def test_bottom_panel_and_system_templates(self):
+        bottom = (JAVA/'dev/peanuts/ui/BottomPanel.java').read_text()
+        self.assertIn('L10n.format("%1$dD AGO", days)', bottom)
+        self.assertIn('L10n.format("Companion %1$s", k.companion)', bottom)
+        self.assertIn('L10n.tr(k.state)', bottom)
+        library = (JAVA/'dev/peanuts/ui/Library.java').read_text()
+        self.assertIn('L10n.format("Found %1$s.", found)', library)
+        self.assertIn('L10n.format("Queued, %1$s", p.replace(', library)
+        saves = JAVA/'dev/nxnative/android/DefaultSaves.java'
+        if saves.exists():
+            self.assertIn('L10n.format("Keep the one in %1$s: nothing is copied."', saves.read_text())
+            mods = (JAVA/'dev/peanuts/ui/ModCatalogUi.java').read_text()
+            self.assertIn('L10n.format("Get %1$s", e.name)', mods)
+
     def test_pause_menu_keeps_data_and_localizes_live_text(self):
         pause = (JAVA/'dev/peanuts/ingame/PeanutsTab.java').read_text()
         self.assertIn('DisplayZh.set(h, s)', pause)
