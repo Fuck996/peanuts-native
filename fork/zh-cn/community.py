@@ -12,7 +12,7 @@ def replace_hook(text: str, before: str, after: str, path: Path) -> str:
 
 def apply_community(java: Path) -> None:
     dev = java / 'dev/peanuts'
-    path = dev / 'Catalog.java'
+    path = dev / 'companion/Catalog.java'
     catalog = path.read_text()
     changes = [
         (
@@ -26,7 +26,7 @@ def apply_community(java: Path) -> None:
         }
         try {
             // One source owns the full version history for a title.
-            out.putAll(fetchSource(CommunityCompanions.NAMES, CommunityCompanions.RELEASES, true));
+            out.putAll(fetchSource(dev.peanuts.CommunityCompanions.NAMES, dev.peanuts.CommunityCompanions.RELEASES, true));
         } catch (IOException e) {
             android.util.Log.w(Companion.TAG, "community companion catalog: " + e);
         }
@@ -102,8 +102,8 @@ def apply_community(java: Path) -> None:
             '        ModCreatorAbout.focusBelow(tabStrip, first);',
         ),
         (
-            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.bn_text_2, 600), 2);',
-            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, ModCreatorAbout.version(), 15, R.color.bn_text_2, 600), 2);',
+            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.pn_text_2, 600), 2);',
+            'if (!id.isEmpty()) PUi.add(names, PUi.text(a, ModCreatorAbout.version(), 15, R.color.pn_text_2, 600), 2);',
         ),
     ]
     if about.count('render(a, body, wide, buildTag, update, faq);') != 2:
@@ -113,7 +113,7 @@ def apply_community(java: Path) -> None:
     for before, after in changes:
         about = replace_hook(about, before, after, about_path)
 
-    updater_path = java / 'dev/nxnative/android/Updater.java'
+    updater_path = java / 'dev/peanuts/app/Updater.java'
     updater = replace_hook(
         updater_path.read_text(),
         '        List<UpdateCheck.Source> l = new ArrayList<>();',
@@ -125,7 +125,7 @@ def apply_community(java: Path) -> None:
         updater_path,
     )
 
-    updates_path = java / 'dev/nxnative/android/UpdateCheck.java'
+    updates_path = java / 'dev/peanuts/app/UpdateCheck.java'
     updates = updates_path.read_text()
     changes = [
         (

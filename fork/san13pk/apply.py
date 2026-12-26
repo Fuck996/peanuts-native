@@ -9,9 +9,9 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 title = '0100A9700F27A000'
 source = here / 'dm/games' / title
-target = root / 'dm/games' / title
-release = root / 'peanuts/release-titles.txt'
-catalog = root / 'peanuts/games.tsv'
+target = root / 'games' / title
+release = root / 'release/release-titles.txt'
+catalog = root / 'release/games.tsv'
 
 ids = release.read_text(encoding='utf-8')
 rows = catalog.read_text(encoding='utf-8')
@@ -25,5 +25,5 @@ shutil.copytree(source, target)
 release.write_text(ids.rstrip() + '\n' + title + '\n', encoding='utf-8')
 entry = f'{title}\t三国志13 威力加强版（实验性）\t\tno\t\t\tSAN13PK,三國志13 with 威力加強版,Romance of the Three Kingdoms XIII'
 catalog.write_text(rows.rstrip() + '\n' + entry + '\n', encoding='utf-8')
-subprocess.run([sys.executable, str(root / 'peanuts/scripts/games_catalog.py')], cwd=root, check=True)
+subprocess.run([sys.executable, str(root / 'scripts/games_catalog.py')], cwd=root, check=True)
 print('Enabled experimental SAN13PK 1.2.1.')

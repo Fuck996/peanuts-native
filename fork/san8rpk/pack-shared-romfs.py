@@ -4,11 +4,11 @@ from pathlib import Path
 import shutil
 root=Path(__file__).resolve().parents[2]
 for d in (Path(__file__).parent/"dm/games").iterdir():
-    target=root/"dm/games"/d.name
+    target=root/"games"/d.name
     if target.exists(): raise SystemExit(f"Review existing profile before applying: {target}")
     shutil.copytree(d,target)
-base=root/"dm/games/010019D01D736000"
-peer=root/"dm/games/010019D01D736001"
+base=root/"games/010019D01D736000"
+peer=root/"games/010019D01D736001"
 for name in ("shader_map.tsv","shader_facts.tsv","shader_pairs.tsv","pso_pairs.tsv"):
     shutil.copyfile(base/name,peer/name)
 p=root/"scripts/pack_android.py"

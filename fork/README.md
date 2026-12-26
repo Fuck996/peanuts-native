@@ -1,6 +1,6 @@
 # Fork overlays
 
-This branch is based on the upstream 0.2.0 release. The source tree remains upstream
+This branch is based on the upstream 0.2.3 release. The source tree remains upstream
 English. All fork UI mappings live in `zh-cn/`; the build-only adapter materializes
 translations in a disposable checkout before packaging. Existing choice values and
 route keys remain English, separately from the displayed Chinese labels. Unknown
@@ -48,5 +48,5 @@ python fork/zh-cn/test_routes.py
 python fork/san14pk/apply.py
 python fork/san8r/apply.py
 python fork/san13pk/apply.py
-sh peanuts/scripts/check-profiles.sh $(cat peanuts/release-titles.txt)
+sh scripts/check-profiles.sh $(cat release/release-titles.txt)
 ```

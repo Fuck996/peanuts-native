@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-PATH = ROOT / 'android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java'
+PATH = ROOT / 'app/src/ondevice/java/dev/peanuts/app/Ondevice.java'
 
 class FinishedCard(unittest.TestCase):
     def test_completed_playable_is_not_building(self):

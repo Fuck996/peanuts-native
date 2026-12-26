@@ -8,47 +8,27 @@ def localize_pause_menu(text, name, replace):
     # These hooks run after direct dictionary literals have been translated.
     if name == 'PeanutsTab.java':
         pairs = [
-            ('h.setText(s);', f'{D}.set(h, s);'),
-            ('n.setText(s);', f'{D}.set(n, s);'),
             ('b.setText(s);', f'{D}.set(b, s);'),
             ('t.setText(s);', f'{D}.set(t, s);'),
             ('n.setText(name);', f'{D}.set(n, name);'),
-            ('b.setText(badge.toUpperCase(Locale.ROOT));', f'{D}.set(b, {L}.tr(badge).toUpperCase(Locale.ROOT));'),
-            ('b.setText(Power.NAMES[i]);', f'{D}.set(b, Power.NAMES[i]);'),
-            ('b.setText(names[i]);', f'{D}.set(b, names[i]);'),
-            ('notNow.setText(why);', f'{D}.set(notNow, why);'),
+            ('notNow[0].setText(why);', f'{D}.set(notNow[0], why);'),
+            ('"You played " + GameStats.duration((int) (l.played / 60000))', f'{L}.format("You played %1$s", GameStats.duration((int) (l.played / 60000)))'),
             ('minutes <= 0 ? "No goal" :', f'minutes <= 0 ? {L}.tr("No goal") :'),
-            ('nuts.setContentDescription(total + " peanuts cracked");', f'nuts.setContentDescription({L}.format("%1$d peanuts cracked", total));'),
             ('String.format(Locale.ROOT, "1%% low %.0f", l)', f'{L}.format("1%% low %1$.0f", l)'),
-            ('Session.charging() ? "Charging" :', f'Session.charging() ? {L}.tr("Charging") :'),
+            ('Session.charging() ? "charging" :', f'Session.charging() ? {L}.tr("Charging") :'),
             ('String.format(Locale.ROOT, "%.1f W average", avg)', f'{L}.format("%1$.1f W average", avg)'),
             ('GameStats.duration(left) + " left"', f'{L}.format("%1$s left", GameStats.duration(left))'),
             ('"peak " + pk', f'{L}.format("peak %1$d", pk)'),
-            ('String.format(Locale.ROOT, "%.1f Wh used", Session.whUsed())', f'{L}.format("%1$.1f Wh used", Session.whUsed())'),
-            ('st == 1 ? "1 stutter" : st + " stutters"', f'{L}.format(st == 1 ? "%1$d stutter" : "%1$d stutters", st)'),
-            ('s.append("GPU driver: ").append(drv)', f's.append({L}.format("GPU driver: %1$s", drv))'),
-            ('.append("Settings: ").append(set)', f'.append({L}.format("Settings: %1$s", set))'),
             ('Intent.EXTRA_SUBJECT, "Peanuts session report"', f'Intent.EXTRA_SUBJECT, {L}.tr("Peanuts session report")'),
-            ('createChooser(send, "Export the session report")', f'createChooser(send, {L}.tr("Export the session report"))'),
             ('createChooser(send, "Share the session report")', f'createChooser(send, {L}.tr("Share the session report"))'),
-            ('return "On. The last backup did not finish: " + why;', f'return {L}.format("On. The last backup did not finish: %1$s", {L}.tr(why));'),
-            ('return "Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game\'s page.";',
-             f'return {L}.tr("Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game\'s page.");'),
-            ('return "On. Nothing backed up yet: the game has not saved since.";', f'return {L}.tr("On. Nothing backed up yet: the game has not saved since.");'),
-            ('return "On. " + n + (n == 1 ? " backup" : " backups") + " this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";',
-             f'''String when = min < 1 ? {L}.tr("just now") : {L}.format("%1$d min ago", min);
-        return {L}.format(n == 1 ? "On. %1$d backup this session, the last one %2$s."
-                                 : "On. %1$d backups this session, the last one %2$s.", n, when);'''),
-            ('String st = "This session: " + s.stutters + (s.stutters == 1 ? " stutter" : " stutters");',
-             f'String st = {L}.format(s.stutters == 1 ? "%1$d stutter" : "%1$d stutters", s.stutters);'),
-            ('return st + ". Not available for this game yet.";', f'return {L}.format("This session: %1$s. Not available for this game yet.", st);'),
-            ('return st + ". On: the shaders this game uses are made before its next start, so it stutters less.";',
-             f'return {L}.format("This session: %1$s. On: the shaders this game uses are made before its next start, so it stutters less.", st);'),
-            ('return st + (s.learned >= 0 ? ", " + s.learned + " shaders learned" : "") + "." + (s.ready > 0 ? " " + s.ready + " are ready for the next start." : "");',
-             f'''String summary = s.learned >= 0
-                ? {L}.format("This session: %1$s, %2$d shaders learned.", st, s.learned)
-                : {L}.format("This session: %1$s.", st);
-        return s.ready > 0 ? summary + " " + {L}.format("%1$d are ready for the next start.", s.ready) : summary;'''),
+            ('"The last save was not kept: " + why', f'{L}.format("The last save was not kept: %1$s", {L}.tr(why))'),
+            ('return n + (n == 1 ? " save" : " saves") + " kept this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";',
+             f'return {L}.format(n == 1 ? "%1$d save kept this session, the last one %2$s." : "%1$d saves kept this session, the last one %2$s.", n, min < 1 ? {L}.tr("just now") : {L}.format("%1$d min ago", min));'),
+            ('return (s.ahead > 0 ? s.ahead + " were ready before the start, " : "") + (s.learned >= 0 ? s.learned + " new while playing" : "learning");',
+             f'return (s.ahead > 0 ? {L}.format("%1$d were ready before the start, ", s.ahead) : "") + (s.learned >= 0 ? {L}.format("%1$d new while playing", s.learned) : {L}.tr("learning"));'),
+            ('return "Not learning";', f'return {L}.tr("Not learning");'),
+            ('return "Waits for the game to save.";', f'return {L}.tr("Waits for the game to save.");'),
+            ('return "Off. When it is on, the newest 10 stay, and those you keep for good.";', f'return {L}.tr("Off. When it is on, the newest 10 stay, and those you keep for good.");'),
         ]
     elif name == 'Power.java':
         pairs = [
@@ -62,28 +42,40 @@ def localize_pause_menu(text, name, replace):
              f'.append({L}.format("The time to play for is over; the cap stays at %1$s.", at))'),
             ('.append("To last another ").append(dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0))).append(", Peanuts holds ").append(at).append(\'.\')',
              f'.append({L}.format("To last another %1$s, Peanuts holds %2$s.", dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0)), at))'),
-            ('.append("Frame rate cap: ").append(at).append(\'.\')', f'.append({L}.format("Frame rate cap: %1$s.", at))'),
+            ('.append("Frame rate limit: ").append(at).append(\'.\')', f'.append({L}.format("Frame rate cap: %1$s.", at))'),
         ]
     elif name == 'InGamePeanuts.java':
         pairs = [
             ('s.append("the game\'s own frame rate")', f's.append({L}.tr("the game\'s own frame rate"))'),
-            ('s.append(cap).append(" fps cap")', f's.append({L}.format("%1$d fps cap", cap))'),
+            ('s.append(cap).append(" fps limit")', f's.append({L}.format("%1$d fps cap", cap))'),
             ('.append(Power.NAMES[p])', f'.append({L}.tr(Power.NAMES[p]))'),
             ('.append("play for ").append(dev.peanuts.ui.GameStats.duration(g))',
              f'.append({L}.format("play for %1$s", dev.peanuts.ui.GameStats.duration(g)))'),
             ('.append("learning shaders")', f'.append({L}.tr("learning shaders"))'),
-            ('.append("save guard")', f'.append({L}.tr("Save guard"))'),
+            ('.append("save timeline")', f'.append({L}.tr("Save timeline"))'),
         ]
-    elif name == 'InGamePanel.java':
-        pairs = [
-            ('h.setText(s);', f'{D}.set(h, s);'),
-            ('b.setText(names[i]);', f'{D}.set(b, names[i]);'),
-            ('n.setText(notes[now]);', f'{D}.set(n, notes[now]);'),
-            ('n.setText(notes[i]);', f'{D}.set(n, notes[i]);'),
-        ]
+    elif name == 'Row.java':
+        pairs = [(f'{view}.setText({value});', f'{D}.set({view}, {value});')
+                 for view, value in (('label', 'name'), ('label', 's'), ('sub', 's'), ('value', 's'),
+                                     ('value', 'words.apply(at)'), ('value', 'words.apply(i)'), ('value', 'now'))]
+        pairs.append(('at < 0 ? "None" : names[at]', f'at < 0 ? {L}.tr("None") : {L}.tr(names[at])'))
+    elif name in ('Cards.java', 'Pop.java'):
+        pairs = [('t.setText(s);', f'{D}.set(t, s);')]
+        if name == 'Cards.java':
+            pairs.append(('h.setText(name);', f'{D}.set(h, name);'))
+    elif name == 'Sheet.java':
+        pairs = [('t.setText(s);', f'{D}.set(t, s);'),
+                 ('value.setText(names[index]);', f'{D}.set(value, names[index]);'),
+                 ('title = t; return this;', f'title = {D}.display(t); return this;'),
+                 ('message = m; return this;', f'message = {D}.display(m); return this;')]
+        for action in ('Positive', 'Negative', 'Neutral'):
+            pairs.append((f'super.set{action}Button(s,', f'super.set{action}Button({D}.display(s),'))
+    elif name == 'HudSettings.java':
+        pairs = [('b.setText(all[s][i][1]);', f'{D}.set(b, all[s][i][1]);')]
     elif name == 'Lsfg.java':
         pairs = [
             ('b.setText(labels[i]);', f'{D}.set(b, labels[i]);'),
+            ('b.setText(FrameGenChoice.label(o[i]));', f'{D}.set(b, FrameGenChoice.label(o[i]));'),
             ('st.setText(status);', f'{D}.set(st, status);'),
             ('mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden\'s LSFG uses)"));',
              f'{D}.set(mode, dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden\'s LSFG uses)"));'),
@@ -102,27 +94,18 @@ def localize_pause_menu(text, name, replace):
         ]
     elif name == 'TouchControls.java':
         pairs = [
-            ('b.setText(MODE_NAMES[i]);', f'{D}.set(b, MODE_NAMES[i]);'),
-            ('b.setText(names[i]);', f'{D}.set(b, names[i]);'),
-            ('"Opacity " + (os.getProgress() + 10) + " %"', f'{L}.format("Opacity %1$d %%", os.getProgress() + 10)'),
-            ('"Size " + (ss.getProgress() + 60) + " %"', f'{L}.format("Size %1$d %%", ss.getProgress() + 60)'),
+            ('t.setText(s);', f'{D}.set(t, s);'),
+            ('c.drawText(t, b.centerX(),', f'c.drawText({L}.tr(t), b.centerX(),'),
+            ('STICK_NAMES[StickFloat.mode(ctl.mode)]', f'(StickFloat.mode(ctl.mode) == 0 ? {L}.tr("Fixed stick", "Fixed") : STICK_NAMES[StickFloat.mode(ctl.mode)])'),
+            ('setMultiChoiceItems(PRESS_NAMES,', f'setMultiChoiceItems({L}.items(PRESS_NAMES),'),
+            *[(f'return "{label}";', f'return {L}.tr("{label}");')
+              for label in ('Left stick', 'Right stick', 'D-pad', 'Home', 'Capture')],
+            ('c.drawText(forGame ? "Editing this game\'s own layout" : "Editing the layout for all games",',
+             f'c.drawText({L}.tr(forGame ? "Editing this game\'s own layout" : "Editing the layout for all games"),'),
+            ('c.drawText(hint,', f'c.drawText({L}.tr(hint),'),
         ]
     elif name == 'StepSlider.java':
-        pairs = [
-            ('return label + ": " + names[index];', f'return {L}.format("%1$s: %2$s", {L}.tr(label), {L}.tr(names[index]));'),
-            ('l.setText(left == null ? "" : left);', f'{D}.set(l, left == null ? "" : left);'),
-            ('r.setText(right == null ? "" : right);', f'{D}.set(r, right == null ? "" : right);'),
-        ]
-    elif name == 'SidePanel.java':
-        pairs = [
-            ('new android.text.SpannableStringBuilder(label + "  ")',
-             f'new android.text.SpannableStringBuilder({L}.tr(label) + "  ")'),
-            ('(one != null ? one.name : "none") + (chosen.isEmpty() ? " (automatic)" : "")',
-             f'chosen.isEmpty() ? {L}.format("%1$s (automatic)", one != null ? one.name : {L}.tr("None"))'
-             f' : one != null ? one.name : {L}.tr("None")'),
-            ('"Button mapping: " + sum + ", applies at the next start"',
-             f'{L}.format("Button mapping: %1$s, applies at the next start", sum)'),
-        ]
+        pairs = [('return label + ": " + names[index];', f'return {L}.format("%1$s: %2$s", {L}.tr(label), {L}.tr(names[index]));')]
     elif name == 'TouchPage.java':
         pairs = [
             ('name + ": its own settings"', f'{L}.format("%1$s: its own settings", name)'),

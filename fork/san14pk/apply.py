@@ -6,14 +6,14 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 title = '0100CD4012DCA000'
 source = here / 'dm/games' / title
-target = root / 'dm/games' / title
-release = root / 'peanuts/release-titles.txt'
+target = root / 'games' / title
+release = root / 'release/release-titles.txt'
 if target.exists() or title in release.read_text().split():
     raise SystemExit('Profile already exists upstream; review it before enabling the fork patch.')
 # Game-specific runtime default, validated on RP Duo: disable automatic
 # audio-follow for San14PK to prevent crackling and dropouts. The launcher
 # still applies user environment overrides afterwards.
-activity = root / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java'
+activity = root / 'app/src/main/java/dev/peanuts/app/GameActivity.java'
 java = activity.read_text()
 anchor = '        Profile prof = Profile.of(id);\n        ScreenMode.env(this, id, env);'
 replacement = (
@@ -29,5 +29,5 @@ activity.write_text(patched)
 shutil.copytree(source, target)
 old = release.read_text()
 release.write_text(old.rstrip() + '\n' + title + '\n')
-subprocess.run([sys.executable, str(root/'peanuts/scripts/games_catalog.py'), '--refresh'], cwd=root, check=True)
+subprocess.run([sys.executable, str(root/'scripts/games_catalog.py'), '--refresh'], cwd=root, check=True)
 print('Added experimental San14PK 1.1.1 profile; audio-follow disabled by default for this title only.')

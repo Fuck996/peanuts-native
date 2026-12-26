@@ -10,8 +10,8 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import dev.nxnative.android.BuildConfig;
-import dev.nxnative.android.R;
+import dev.peanuts.app.BuildConfig;
+import dev.peanuts.app.R;
 import dev.peanuts.CommunityCompanions;
 
 final class ModCreatorAbout {
@@ -54,7 +54,7 @@ final class ModCreatorAbout {
 
     static void fill(Activity a, LinearLayout body) {
         LinearLayout creator = PUi.card(a);
-        creator.addView(PUi.text(a, "4NPC", 26, R.color.bn_text, 800));
+        creator.addView(PUi.text(a, "4NPC", 26, R.color.pn_text, 800));
         PUi.add(creator, PUi.body(a, "Peanuts Native Chinese mod creator"), 6);
         PUi.add(creator, PUi.small(a, "GitHub @Fuck996"), 6);
         PUi.add(creator, PUi.body(a, "Project: SAN14 Companion"), 10);

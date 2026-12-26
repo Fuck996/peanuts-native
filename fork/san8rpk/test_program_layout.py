@@ -57,7 +57,7 @@ def main():
         peer.unlink()
         reject(a, asia, folder, VERSION, "program 1 is missing")
 
-    raw = root / "android/app/src/peanuts/res/raw/peanuts_games.json"
+    raw = root / "app/src/main/res/raw/peanuts_games.json"
     rows = json.loads(raw.read_text(encoding="utf-8"))["games"]
     catalog = {g["title_id"]: g for g in rows}
     assert len(catalog) == len(rows)
@@ -65,7 +65,7 @@ def main():
     for title in (BASE, ASIA):
         assert any(b["number"] == VERSION and b["display"] == "1.1.3" for b in catalog[title]["builds"])
     assert PEER not in catalog
-    java = root / "android/app/src/main/java/dev/peanuts"
+    java = root / "app/src/main/java/dev/peanuts"
     sheet = (java / "ui/GameSheet.java").read_text(encoding="utf-8")
     importer = (java / "build/BuildService.java").read_text(encoding="utf-8")
     assert 'nupForPrograms() {\n        if ("010019D01D736000".equals(titleId)) return null;' in sheet

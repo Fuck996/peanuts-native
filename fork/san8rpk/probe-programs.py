@@ -2,7 +2,7 @@
 """Read the program layout and preserve both programs of Asian SAN8R when present."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-base = "dm/peanuts/import/"
+base = "engine/peanuts/import/"
 def patch(name, old, new):
     p = root / base / name
     s = p.read_text(encoding="utf-8")

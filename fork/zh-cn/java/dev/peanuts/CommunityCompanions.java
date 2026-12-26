@@ -10,6 +10,6 @@ public final class CommunityCompanions {
     public static final String BILIBILI = "https://space.bilibili.com/3706971291126166?";
     public static final String XIAOHONGSHU = "https://xhslink.cn/o/A6lISDxIPiT";
     public static final String LICENSE = REPOSITORY + "/blob/main/LICENSE";
-    static final String RELEASES = "https://api.github.com/repos/Fuck996/San14-Companion/releases?per_page=100";
-    static final String NAMES = "https://raw.githubusercontent.com/Fuck996/San14-Companion/main/catalog.json";
+    public static final String RELEASES = "https://api.github.com/repos/Fuck996/San14-Companion/releases?per_page=100";
+    public static final String NAMES = "https://raw.githubusercontent.com/Fuck996/San14-Companion/main/catalog.json";
 }

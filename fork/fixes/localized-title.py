@@ -3,8 +3,8 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
-native = "dm/peanuts/import/"
-java = "android/app/src/main/java/dev/"
+native = "engine/peanuts/import/"
+java = "app/src/main/java/dev/"
 def patch(path, old, new):
     p = root / path
     s = p.read_text(encoding="utf-8")
@@ -32,7 +32,7 @@ patch(native+"nximport.c", '    snprintf(o->name, sizeof o->name, "%s", t->name)
 patch(native+"nximport_jni.c", '            bad |= json_raw(&b, &bn, &bc, ",\\\"publisher\\\":") | json_str(&b, &bn, &bc, info[i].publisher);', '            bad |= json_raw(&b, &bn, &bc, ",\\\"publisher\\\":") | json_str(&b, &bn, &bc, info[i].publisher);\n            bad |= json_raw(&b, &bn, &bc, ",\\\"name_zh\\\":") | json_str(&b, &bn, &bc, info[i].name_zh);')
 
 # Reuse NACP's existing text decoder for folders and NUPs; preserve NUP technical name.
-patch(java+"nxnative/android/Nacp.java", "    /** A control folder's details in a language", """    /** Chinese title, no unrelated language fallback; the caller retains its original name. */
+patch(java+"peanuts/app/Nacp.java", "    /** A control folder's details in a language", """    /** Chinese title, no unrelated language fallback; the caller retains its original name. */
     static String chineseTitle(byte[] nacp) {
         if (nacp == null) return null;
         byte[] t = titles(nacp);
@@ -46,14 +46,14 @@ patch(java+"nxnative/android/Nacp.java", "    /** A control folder's details in 
     }
 
     /** A control folder's details in a language""")
-patch(java+"nxnative/android/Nup.java", "        String version, title, publisher;\n", "        String version, title, publisher;\n        byte[] titleNacp, updateNacp;\n")
-patch(java+"nxnative/android/Nup.java", "case 2: m.languages = nacpLanguages(b, at, len); break;", "case 2: m.languages = nacpLanguages(b, at, len); if (len >= 0x3000 && len <= 0x4000) m.titleNacp = Arrays.copyOfRange(b, at, at + len); break;")
-patch(java+"nxnative/android/Nup.java", "        out.version = u != null && u.version != null ? u.version : a != null ? a.version : null;", "        out.titleNacp = a == null ? null : a.titleNacp;\n        out.updateNacp = u == null ? null : u.titleNacp;\n        out.version = u != null && u.version != null ? u.version : a != null ? a.version : null;")
+patch(java+"peanuts/app/Nup.java", "        String version, title, publisher;\n", "        String version, title, publisher;\n        byte[] titleNacp, updateNacp;\n")
+patch(java+"peanuts/app/Nup.java", "case 2: m.languages = nacpLanguages(b, at, len); break;", "case 2: m.languages = nacpLanguages(b, at, len); if (len >= 0x3000 && len <= 0x4000) m.titleNacp = Arrays.copyOfRange(b, at, at + len); break;")
+patch(java+"peanuts/app/Nup.java", "        out.version = u != null && u.version != null ? u.version : a != null ? a.version : null;", "        out.titleNacp = a == null ? null : a.titleNacp;\n        out.updateNacp = u == null ? null : u.titleNacp;\n        out.version = u != null && u.version != null ? u.version : a != null ? a.version : null;")
 # A small public bridge, using package-private readers without reflection.
-bridge = root / (java+"nxnative/android/ChineseGameTitle.java")
+bridge = root / (java+"peanuts/app/ChineseGameTitle.java")
 if bridge.exists():
     raise SystemExit("Chinese title bridge already exists")
-bridge.write_text("""package dev.nxnative.android;
+bridge.write_text("""package dev.peanuts.app;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -83,7 +83,7 @@ patch(lib, "            if (t.name == null || t.name.isEmpty()) t.name = t.title
             // The home path has already been calculated from the original technical name.
             String zh = t.base == null ? null : t.base.nameZh;
             if (t.base != null && (t.base.isNup() || t.base.isDump())) {
-                zh = dev.nxnative.android.ChineseGameTitle.read(t.base.file);
+                zh = dev.peanuts.app.ChineseGameTitle.read(t.base.file);
             }
             if (zh == null || zh.trim().isEmpty())
                 for (Source u : t.updates) if (!u.nameZh.trim().isEmpty()) { zh = u.nameZh; break; }

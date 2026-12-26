@@ -83,6 +83,10 @@ public final class L10n {
         }
     }
 
+    public static Locale displayLocale() {
+        return usesSimplifiedChinese(Locale.getDefault()) ? Locale.SIMPLIFIED_CHINESE : Locale.ENGLISH;
+    }
+
     public static String tr(String s) {
         if (s == null || !usesSimplifiedChinese(Locale.getDefault())) return s;
         return Catalog.TEXT.getOrDefault(s, s);

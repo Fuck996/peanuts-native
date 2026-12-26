@@ -13,7 +13,7 @@ def patch(file, old, new):
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
 
 
-base = "android/app/src/main/java/dev/peanuts/"
+base = "app/src/main/java/dev/peanuts/"
 patch(base + "ui/GameSheet.java",
       "    private String nupForPrograms() {\n",
       '    private String nupForPrograms() {\n        if ("010019D01D736000".equals(titleId)) return null;\n')
@@ -50,12 +50,12 @@ patch(p, "String others = BuildPipeline.otherPrograms(r.titleId);\n        if (!
       "String others = BuildPipeline.otherPrograms(r.titleId);\n        if (!san8rAsia(r) && !others.isEmpty()) {")
 
 # Recover the second rewrite only for input that has a second program, never for a solo NUP/dump.
-patch("android/app/src/ondevice/java/dev/nxnative/android/Job.java",
+patch("app/src/ondevice/java/dev/peanuts/app/Job.java",
       "        present[REWRITE] = Outputs.codeComplete(pack(), codeModules());",
       """        present[REWRITE] = Outputs.codeComplete(pack(), codeModules());
         if (ProgramSwitch.BASE.equals(titleId()) && DumpLayout.programDir(dump(), 1) != null)
             present[REWRITE] &= Outputs.codeComplete(new File(pack(), "programs/1"), java.util.List.of("main", "subsdk0", "sdk"));""")
-patch("android/app/src/main/java/dev/nxnative/android/Pack.java",
+patch("app/src/main/java/dev/peanuts/app/Pack.java",
       "    static String libraryProblem(File dir, String titleId) {\n",
       """    static String libraryProblem(File dir, String titleId) {
         if (san8rPairRequired(dir, titleId)) {
@@ -72,7 +72,7 @@ patch("android/app/src/main/java/dev/nxnative/android/Pack.java",
             if (problem != null) return "SAN8R PK: " + problem;
         }
 """)
-patch("android/app/src/main/java/dev/nxnative/android/Pack.java",
+patch("app/src/main/java/dev/peanuts/app/Pack.java",
       "    private static String one(Map", """    /** Existing Asian packs predate the program-count row and were always paired. */
     static boolean san8rPairRequired(File dir, String titleId) {
         if (!ProgramSwitch.BASE.equals(titleId)) return false;

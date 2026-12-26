@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 
 root = Path(__file__).resolve().parents[2]
-java = root / "android/app/src/main/java/dev/nxnative/android"
+java = root / "app/src/main/java/dev/peanuts/app"
 
 
 def patch(name, old, new):

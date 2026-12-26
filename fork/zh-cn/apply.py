@@ -9,7 +9,7 @@ from system_ui import localize_system_ui
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-APP = ROOT / 'android/app/src/main'
+APP = ROOT / 'app/src/main'
 JAVA = APP / 'java'
 I18N = JAVA / 'dev/peanuts/i18n'
 D = 'dev.peanuts.i18n.DisplayZh'
@@ -55,15 +55,56 @@ def localize_play_session(text, path):
     return text
 
 
+def overlay():
+    labels, parts = {}, {}
+    for line in (HERE / 'new-labels.tsv').read_text().splitlines():
+        if not line: continue
+        key, value = line.split('\t', 1)
+        labels[json.dumps(key, ensure_ascii=False)] = json.dumps(value, ensure_ascii=False)
+    # JSON strings preserve spaces, tabs and newlines. A class list marks literal parts
+    # of composite UI messages. Ordinary labels (-) use the shared display adapters.
+    seen = set()
+    for line in (HERE / 'labels-023.tsv').read_text().splitlines():
+        classes, key, value = line.split('\t')
+        if key in seen or not isinstance(json.loads(value), str):
+            raise ValueError(f'Invalid or duplicate entry: {key}')
+        seen.add(key)
+        labels[key] = value
+        if classes != '-':
+            for name in classes.split(','):
+                parts.setdefault(name, set()).add(json.loads(key))
+    return labels, parts
+
+
 def read_catalog():
     mapping = {}
     for p in sorted((HERE / 'java').rglob('*.java')):
         mapping.update(dict(PAIR.findall(p.read_text())))
-    for line in (HERE / 'new-labels.tsv').read_text().splitlines():
-        if not line: continue
-        key, value = line.split('\t', 1)
-        mapping[json.dumps(key, ensure_ascii=False)] = json.dumps(value, ensure_ascii=False)
+    mapping.update(overlay()[0])
     return mapping
+
+
+def localize_parts(text, keys):
+    """Wrap only reviewed UI literals. Keep comments, source comparisons and resource keys intact."""
+    tokens = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/|'(?:[^'\\]|\\.)*'|" + LITERAL)
+
+    def translate(m):
+        raw = m[0]
+        if not raw.startswith('"'):
+            return raw
+        before = text[max(0, m.start()-60):m.start()].rstrip()
+        after = text[m.end():m.end()+30].lstrip()
+        if (before.endswith(('L10n.tr(', 'L10n.format(', 'case ', '.equals(', '.startsWith(', '.endsWith('))
+                or after.startswith(('.equals(', '.contentEquals('))):
+            return raw
+        try:
+            label = json.loads(raw.replace("\\'", "'"))
+        except ValueError:
+            return raw
+        return f'L10n.tr({raw})' if label in keys else raw
+
+    return tokens.sub(translate, text)
+
 
 def apply():
     if I18N.exists():
@@ -71,12 +112,8 @@ def apply():
     apply_community(JAVA)
     mapping = read_catalog()
     shutil.copytree(HERE / 'java/dev/peanuts/i18n', I18N)
-    # The new labels are separate from the inherited catalog and take precedence.
-    rows = []
-    for line in (HERE / 'new-labels.tsv').read_text().splitlines():
-        if not line: continue
-        key, value = line.split('\t', 1)
-        rows.append('        m.put(' + json.dumps(key, ensure_ascii=False) + ', ' + json.dumps(value, ensure_ascii=False) + ');')
+    labels, parts = overlay()
+    rows = [f'        m.put({k}, {v});' for k, v in labels.items()]
     (I18N/'NewZh.java').write_text('package dev.peanuts.i18n;\nfinal class NewZh {\n    static void addTo(java.util.Map<String, String> m) {\n' + '\n'.join(rows) + '\n    }\n}\n')
     p = I18N/'L10n.java'
     p.write_text(replace_exact(p.read_text(), 'OverlayZh.addTo(m);', 'OverlayZh.addTo(m);\n            NewZh.addTo(m);', p))
@@ -87,7 +124,7 @@ def apply():
 
     # Central UI factory boundaries. Explicitly preserve raw labels for SettingsPage/GamePage routing.
     changed = set()
-    for rel in ('dev/nxnative/android/Ui.java', 'dev/peanuts/ui/PUi.java'):
+    for rel in ('dev/peanuts/app/Ui.java', 'dev/peanuts/ui/PUi.java'):
         p = JAVA/rel
         t=p.read_text()
         for old,new in [
@@ -125,7 +162,7 @@ def apply():
         p.write_text(t); changed.add(p)
 
     # Preserve routing keys read back from controls before more display-only hooks.
-    for rel in ('dev/nxnative/android/InGamePanel.java', 'dev/nxnative/android/GameSettings.java'):
+    for rel in ('dev/peanuts/app/InGamePanel.java', 'dev/peanuts/app/GameSettings.java'):
         p = JAVA/rel
         t=p.read_text()
         t=t.replace('((TextView) v).getText()', D+'.source((TextView) v)')
@@ -134,7 +171,7 @@ def apply():
         p.write_text(t)
         changed.add(p)
 
-    has_system_ui = (JAVA / 'dev/nxnative/android/DefaultSaves.java').is_file()
+    has_system_ui = (JAVA / 'dev/peanuts/app/DefaultSaves.java').is_file()
 
     # Only known dictionary literals at UI call sites; leave persisted values, IDs, comparisons,
     # user-entered names, and protocol strings untouched. Apply to fresh upstream each build.
@@ -224,10 +261,7 @@ def apply():
             t=t.replace('total == 1 ? "Build 1 game?" : '+L+'.format(', 'total == 1 ? '+L+'.tr("Build 1 game?") : '+L+'.format(')
         if p.name=='PadFocus.java':
             t=t.replace('super.setPositiveButton(text,',f'super.setPositiveButton({L}.tr(text),')
-        if p.name=='CatalogActivity.java':
-            t=replace_exact(t, '"Remove".contentEquals(b.getText())', '"Remove".contentEquals('+D+'.source(b))', p)
         if p.name=='Overlay.java':
-            t=replace_exact(t,'b.setText(it[1]);',D+'.set(b, it[1]);',p)
             t=replace_exact(t,'master.setText("Show the overlay over the game" + (masterNote != null ? masterNote : ""));',D+'.set(master, "Show the overlay over the game" + (masterNote != null ? masterNote : ""));',p)
         if p.name=='BottomPanel.java':
             for name, value in [('exTitle','e.title'), ('exPlace','e.place'), ('exText','e.text'), ('exNow','e.value'), ('cardState','k.state'), ('buildBody','b.body')]:
@@ -270,8 +304,8 @@ def apply():
                     t = re.sub(r'(?m)^(package [\w.]+;)', lambda m: m[1] + '\nimport ' + fqcn + ';', t, count=1)
         p.write_text(t); changed.add(p)
 
-    base = 'android/app/src/main/java/'
-    hook(base+'dev/nxnative/android/Ui.java', [
+    base = 'app/src/main/java/'
+    hook(base+'dev/peanuts/app/Ui.java', [
         ('t.setText("●  " + s)', 't.setText("●  " + '+D+'.display(s))'),
         ('new android.text.SpannableString("●  " + s)', 'new android.text.SpannableString("●  " + '+D+'.display(s))'),
         ('text(a, "!  " + s,', 'text(a, "!  " + '+D+'.display(s),'),
@@ -285,7 +319,7 @@ def apply():
         ('"Ready " + ready', L+'.format("Ready %d", ready)'),
         ('"Build needed " + toBuild', L+'.format("Build needed %d", toBuild)'),
         ('new SpannableString("Building " + building)', 'new SpannableString('+L+'.format("Building %d", building))'),
-        ('R.color.bn_banana)), 9, s.length()', 'R.color.bn_banana)), s.toString().lastIndexOf(" ") + 1, s.length()'),
+        ('R.color.pn_primary)), 9, s.length()', 'R.color.pn_primary)), s.toString().lastIndexOf(" ") + 1, s.length()'),
     ])
     hook(base+'dev/peanuts/ui/PrepareCover.java', [
         ('"For the graphics driver " + driver', L+'.format("For the graphics driver %s", driver)'),
@@ -321,7 +355,7 @@ def apply():
         ('return a + " \\u2192 " + b;', 'return '+L+'.tr("Game".equals(a) ? "Game owned" : a) + " \\u2192 " + '+L+'.tr("Game".equals(b) ? "Game owned" : b);'),
         ('thrText.setText(now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")', D+'.set(thrText, now == GameStats.COOL ? "Cool" : now == GameStats.WARM ? "Warm" : now == GameStats.THROTTLING ? "Throttling" : "GPU-bound")'),
     ])
-    hook(base+'dev/nxnative/android/GameSettings.java', [
+    hook(base+'dev/peanuts/app/GameSettings.java', [
         ('setSingleChoiceItems(L10n.items(names), filling(a, g)', 'setSingleChoiceItems(names, filling(a, g)'),
         ('v.setEnabled(enabled[position]); v.setAlpha', 'if (v instanceof TextView) '+D+'.set((TextView) v, labels[position]); v.setEnabled(enabled[position]); v.setAlpha'),
         ('"Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " makes shaders with an updated translator. "',
@@ -329,20 +363,20 @@ def apply():
         ('+ "Updating makes this game\'s shaders again on the phone, which can take a long time for a big game: keep the phone charging."',
          '+ '+L+'.tr("Updating makes this game\'s shaders again on the phone, which can take a long time for a big game: keep the phone charging.")'),
     ])
-    hook(base+'dev/nxnative/android/MainActivity.java', [
+    hook(base+'dev/peanuts/app/MainActivity.java', [
         ('ShaderLibs.LEGACY_WARNING', L+'.tr(ShaderLibs.LEGACY_WARNING)'),
     ])
-    hook('android/app/src/ondevice/java/dev/nxnative/android/Job.java', [
+    hook('app/src/ondevice/java/dev/peanuts/app/Job.java', [
         ('return "under a minute left";', 'return '+L+'.tr("under a minute left");'),
         ('"about " + m + " min left"', L+'.format("about %d min left", m)'),
         ('String.format(Locale.getDefault(), "about %d h %02d min left",', L+'.format("about %d h %02d min left",'),
     ])
-    hook(base+'dev/nxnative/android/ShaderLibs.java', [
+    hook(base+'dev/peanuts/app/ShaderLibs.java', [
         ('String.format(Locale.ROOT, "about %d-%d minutes",', L+'.format("about %d-%d minutes",'),
         ('(paused ? "Ready · shader update paused" : "Ready · updating shaders") + count', L+'.tr(paused ? "Ready · shader update paused" : "Ready · updating shaders") + count'),
 
     ])
-    hook('android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java', [
+    hook('app/src/ondevice/java/dev/peanuts/app/Ondevice.java', [
         ('String.format(Locale.getDefault(), "Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",',
          L+'.format("Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",'),
         ('"Making the game\'s shaders for this phone, " + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "about 20 to 35 minutes") + ", in the background."',
@@ -363,6 +397,75 @@ def apply():
         ('go.setText(running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume")',
          D+'.set(go, running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume")'),
     ])
+    hook(base+'dev/peanuts/app/InGamePanel.java', [
+        ('"Open the in-game panel".contentEquals(', L+'.tr("Open the in-game panel").contentEquals('),
+    ])
+    hook(base+'dev/peanuts/app/SiteSend.java', [
+        ('ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, all);',
+         'ArrayAdapter<CharSequence> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, '+L+'.items(all));'),
+    ])
+    hook(base+'dev/peanuts/ingame/GameMenu.java', [
+        ('note.setText(s == null ? "" : s);', D+'.set(note, s == null ? "" : s);'),
+        ('value.setText(v == null ? "" : v);', D+'.set(value, v == null ? "" : v);'),
+    ])
+    hook(base+'dev/peanuts/ingame/Doctor.java', [
+        ('Math.abs(d) + " fps " + (d > 0 ? "more" : "less") + " than last time"',
+         L+'.format(d > 0 ? "%1$d fps more than last time" : "%1$d fps less than last time", Math.abs(d))'),
+    ])
+    hook(base+'dev/peanuts/ingame/PeanutsTab.java', [
+        ('played.setText(min < 1 ? "Just started" : GameStats.duration(min));',
+         'played.setText(min < 1 ? '+L+'.tr("Just started") : GameStats.duration(min));'),
+        ('against.setText(line);', D+'.set(against, line);'),
+    ])
+    hook(base+'dev/peanuts/ui/Sheet.java', [
+        ('p[0].setText(t);', D+'.set(p[0], t);'),
+        ('p[1].setText(m);', D+'.set(p[1], m);'),
+    ])
+    hook(base+'dev/peanuts/ui/KitImportUi.java', [
+        ('"This kit was not used: " + message.trim()', '"This kit was not used: " + '+L+'.tr(message.trim())'),
+    ])
+    hook(base+'dev/peanuts/app/ShaderLibs.java', [
+        ('return UNKNOWN_MINUTES;', 'return '+L+'.tr(UNKNOWN_MINUTES);'),
+        ('String.format(l, "%,d shaders", n) : "the game\'s shaders"',
+         'String.format(l, '+L+'.tr("%,d shaders"), n) : '+L+'.tr("the game\'s shaders")'),
+    ])
+    hook(base+'dev/peanuts/ui/StatsView.java', [
+        ('fgText.setText(fg + ', 'fgText.setText('+L+'.tr(fg) + '),
+    ])
+    hook(base+'dev/peanuts/ingame/SaveTimeline.java', [
+        ('say.setText(why);', D+'.set(say, why);'),
+    ])
+    hook(base+'dev/peanuts/ingame/Rail.java', [
+        ('help.setText(line == null ? "" : line);', D+'.set(help, line == null ? "" : line);'),
+        ('item.setContentDescription(name);', 'item.setContentDescription('+L+'.tr(name));'),
+        ('a.setContentDescription(label);', 'a.setContentDescription('+L+'.tr(label));'),
+    ])
+    hook(base+'dev/peanuts/app/SidePanel.java', [
+        ('setContentDescription(TAB_NAMES[i] + " tab, "', 'setContentDescription('+L+'.tr(TAB_NAMES[i]) + " tab, "'),
+        ('p.measureText(TAB_NAMES[i])', 'p.measureText('+L+'.tr(TAB_NAMES[i]))'),
+        ('(on ? ", selected" : "")', '(on ? '+L+'.tr(", selected") : "")'),
+    ])
+    # Localize displayed dates only. The stamp in a save's filename is fixed.
+    date = ('ofPattern("d MMMM yyyy", Locale.ENGLISH)', 'ofPattern('+L+'.tr("d MMMM yyyy"), Locale.ENGLISH)')
+    hook(base+'dev/peanuts/ingame/SaveNames.java', [
+        date,
+        ('ofPattern("EEEE", Locale.ENGLISH)', 'ofPattern("EEEE", '+L+'.displayLocale())'),
+        ('"EEE HH:mm" : "d MMM", Locale.ENGLISH', '"EEE HH:mm" : '+L+'.tr("d MMM"), '+L+'.displayLocale()'),
+    ])
+    hook(base+'dev/peanuts/ingame/SessionCard.java', [
+        date, ('c.drawText(f.numbers[i][1],', 'c.drawText('+L+'.tr(f.numbers[i][1]),'),
+    ])
+    # Run last, so structural hooks above always match the original English.
+    for root in (JAVA, ROOT / 'app/src/ondevice/java'):
+        for path in root.rglob('*.java'):
+            if path.stem not in parts: continue
+            original = path.read_text()
+            result = localize_parts(original, parts[path.stem])
+            if result != original:
+                if 'import ' + L + ';' not in result:
+                    result = re.sub(r'(?m)^(package [\w.]+;)', r'\1\n\nimport '+L+';', result, count=1)
+                path.write_text(result)
+                changed.add(path)
     print(f'Materialized {len(mapping)} label mappings and {len(changed)} generated UI source files.')
 
 if __name__ == '__main__':

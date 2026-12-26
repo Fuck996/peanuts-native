@@ -9,10 +9,10 @@ import unittest
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = ROOT / 'android/app/src/main'
+APP = ROOT / 'app/src/main'
 I18N = APP / 'java/dev/peanuts/i18n'
 PAIR = re.compile(r'm\.put\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\);')
-FORMAT = re.compile(r'%\d*\$?(?:\.\d+)?[sdfoxXeEgG]')
+FORMAT = re.compile(r'%(?:\d+\$)?[,\-+0]*\d*(?:\.\d+)?[sdfoxXeEgG%]')
 
 
 class Catalog(unittest.TestCase):
@@ -85,6 +85,12 @@ public final class CatalogSmoke {
             if (!"通过房间代码或地址加入".equals(L10n.tr("Join with code or address"))) throw new AssertionError("Join local room");
             if (!"2 / 8 名玩家".equals(L10n.format("%1$d of %2$d players", 2, 8))) throw new AssertionError("Room occupancy");
             if (!"已添加房间 C008M。游戏内搜索房间时即可看到。".equals(L10n.format("Room %1$s added. It shows up when the game looks for rooms.", "C008M"))) throw new AssertionError("Room code preserved");
+            if (!"存档时间线".equals(L10n.tr("Save timeline"))) throw new AssertionError("Save timeline");
+            if (!"帧率上限".equals(L10n.tr("Limit"))) throw new AssertionError("Limit");
+            if (!"有可用工具包".equals(L10n.tr("Kit available"))) throw new AssertionError("Kits");
+            if (!"游玩期间新增 7 个".equals(L10n.format("%1$d new while playing", 7))) throw new AssertionError("Shader count");
+            if (!"1,234 个着色器".equals(L10n.format("%,d shaders", 1234))) throw new AssertionError("Grouped number");
+            if (!"2026年3月7日".equals(java.time.LocalDate.of(2026,3,7).format(java.time.format.DateTimeFormatter.ofPattern(L10n.tr("d MMMM yyyy"), L10n.displayLocale())))) throw new AssertionError("Save date");
             if (!"Peanuts Native".equals(L10n.tr("Peanuts Native"))) throw new AssertionError("brand");
             String[] original = {"Cancel", "Peanuts Native"};
             CharSequence[] display = L10n.items(original);
@@ -93,6 +99,8 @@ public final class CatalogSmoke {
             if (!"Settings".equals(L10n.tr("Settings"))) throw new AssertionError("Traditional Chinese fallback");
             Locale.setDefault(Locale.ENGLISH);
             if (!"Settings".equals(L10n.tr("Settings"))) throw new AssertionError("English fallback");
+            if (!"7 new while playing".equals(L10n.format("%1$d new while playing", 7))) throw new AssertionError("Shader fallback");
+            if (!"Save timeline".equals(L10n.tr("Save timeline"))) throw new AssertionError("Save fallback");
             if (!"Full".equals(L10n.tr("Room full", "Full"))) throw new AssertionError("English room status");
             if (!"Brightness 70 %".equals(L10n.format("Brightness %1$d %%", 70))) throw new AssertionError("English brightness");
         } finally {

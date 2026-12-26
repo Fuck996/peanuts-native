@@ -4,7 +4,7 @@ import android.widget.TextView;
 import android.text.Spanned;
 import android.text.SpannableStringBuilder;
 import android.text.style.ReplacementSpan;
-import dev.nxnative.android.R;
+import dev.peanuts.app.R;
 
 /** Display-only adapter. The exact original text stays available to code that routes by a row title. */
 public final class DisplayZh {

@@ -4,7 +4,6 @@
     <string name="not_supported_yet">暂不支持</string>
     <string name="cheats_title">金手指</string>
     <string name="cheats_caution">保存游戏时，金手指修改过的数值也会写入存档。</string>
-    <string name="cheats_on">在游戏内面板的「常规」标签页查看列表。保存游戏时，修改过的数值也会写入存档。</string>
     <string name="cheats_off">不使用金手指</string>
     <string name="cheats_files_title">金手指文件</string>
     <string name="cheats_files_note">游戏自带的文件，以及为这个游戏版本导入的 Atmosphère 格式文件</string>

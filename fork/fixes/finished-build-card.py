@@ -1,7 +1,7 @@
 """Keep a completed, still playable build out of the active build panel after an APK update."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-path = root / 'android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java'
+path = root / 'app/src/ondevice/java/dev/peanuts/app/Ondevice.java'
 src = path.read_text()
 old = 'if (job == null || ready && listed(job)) {'
 new = '''if (job == null || !alive && listed(job) && (ready || completedPlayable(job))) {'''

@@ -241,7 +241,7 @@ Host IPv4 address (optional :port)	主机 IPv4 地址（可选 :端口）
 Internet / Tailscale	互联网 / Tailscale
 Use the same Internet setting as the PC host. A room code is required when this is on.	与 PC 主机的互联网设置保持一致。开启时需要房间代码。
 Host room code: XXXX-XXXX-XXXX-XXXX	主机房间代码：XXXX-XXXX-XXXX-XXXX
-Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	保存供下次使用，即使关闭联机也会保留。下次启动游戏时生效。游戏内选择：PC > 联机 > 本地连接 > 访问。
+Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	保存供下次使用，即使关闭联机游戏也会保留。下次启动游戏时生效。游戏内选择「PC > 联机游戏 > 本地连接 > 访问」。
 Join PC host	加入 PC 主机
 Checking for updates…	正在检查更新……
 Allow installs	允许安装应用

@@ -5,11 +5,11 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "android/app/src/main/java/dev/nxnative/android/Nacp.java"
+src = root / "app/src/main/java/dev/peanuts/app/Nacp.java"
 with tempfile.TemporaryDirectory() as d:
     d = Path(d)
     test = d / "ChineseTitleTest.java"
-    test.write_text("""package dev.nxnative.android;
+    test.write_text("""package dev.peanuts.app;
 import java.nio.charset.StandardCharsets;
 public class ChineseTitleTest {
     static void title(byte[] b, int lang, String name) {
@@ -34,4 +34,4 @@ public class ChineseTitleTest {
 }
 """, encoding="utf-8")
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(d), str(src), str(test)], check=True)
-    subprocess.run(["java", "-cp", str(d), "dev.nxnative.android.ChineseTitleTest"], check=True)
+    subprocess.run(["java", "-cp", str(d), "dev.peanuts.app.ChineseTitleTest"], check=True)
