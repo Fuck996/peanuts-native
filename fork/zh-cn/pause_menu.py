@@ -21,6 +21,8 @@ def localize_pause_menu(text, name, replace):
             ('"peak " + pk', f'{L}.format("peak %1$d", pk)'),
             ('Intent.EXTRA_SUBJECT, "Peanuts session report"', f'Intent.EXTRA_SUBJECT, {L}.tr("Peanuts session report")'),
             ('createChooser(send, "Share the session report")', f'createChooser(send, {L}.tr("Share the session report"))'),
+            ('send(a, j, "application/json", "Export the session report");', f'send(a, j, "application/json", {L}.tr("Export the session report"));'),
+            ('cap + " fps limit"', f'{L}.format("%1$d fps limit", cap)'),
             ('"The last save was not kept: " + why', f'{L}.format("The last save was not kept: %1$s", {L}.tr(why))'),
             ('return n + (n == 1 ? " save" : " saves") + " kept this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";',
              f'return {L}.format(n == 1 ? "%1$d save kept this session, the last one %2$s." : "%1$d saves kept this session, the last one %2$s.", n, min < 1 ? {L}.tr("just now") : {L}.format("%1$d min ago", min));'),
@@ -96,6 +98,8 @@ def localize_pause_menu(text, name, replace):
         pairs = [
             ('t.setText(s);', f'{D}.set(t, s);'),
             ('c.drawText(t, b.centerX(),', f'c.drawText({L}.tr(t), b.centerX(),'),
+            ('return (times == 1 ? "once" : times + " times") + (seconds == 1 ? " a second" : " in " + seconds + " seconds");',
+             f'return seconds == 1 ? (times == 1 ? {L}.tr("once a second") : {L}.format("%1$d times a second", times)) : (times == 1 ? {L}.format("once in %1$d seconds", seconds) : {L}.format("%1$d times in %2$d seconds", times, seconds));'),
             ('STICK_NAMES[StickFloat.mode(ctl.mode)]', f'(StickFloat.mode(ctl.mode) == 0 ? {L}.tr("Fixed stick", "Fixed") : STICK_NAMES[StickFloat.mode(ctl.mode)])'),
             ('setMultiChoiceItems(PRESS_NAMES,', f'setMultiChoiceItems({L}.items(PRESS_NAMES),'),
             *[(f'return "{label}";', f'return {L}.tr("{label}");')

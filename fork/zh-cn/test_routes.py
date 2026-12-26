@@ -63,6 +63,20 @@ class Routes(unittest.TestCase):
         self.assertIn('L10n.tr("Rebuild, import again")', sheet)
         self.assertIn('p.label.equals("Build")', sheet)
 
+    def test_localized_rate_and_report_hooks(self):
+        touch = (JAVA/'dev/peanuts/app/TouchControls.java').read_text()
+        self.assertIn('L10n.format("%1$d times in %2$d seconds", times, seconds)', touch)
+        report = (JAVA/'dev/peanuts/ingame/PeanutsTab.java').read_text()
+        self.assertIn('L10n.tr("Export the session report")', report)
+        self.assertIn('L10n.format("%1$d fps limit", cap)', report)
+        self.assertIn('DisplayZh.set(t, s);', report)
+        sheet = (JAVA/'dev/peanuts/ui/GameSheet.java').read_text()
+        self.assertIn('L10n.tr("What the build needs: the .nup it imports and the pack it makes, a rough estimate.', sheet)
+        send = (JAVA/'dev/peanuts/app/SiteSend.java').read_text()
+        self.assertIn('L10n.format("\\nThe log, as %1$s (%2$s at most;', send)
+        upload = (JAVA/'dev/peanuts/app/SiteUpload.java').read_text()
+        self.assertIn('L10n.format("The report about %1$s could not be sent.", game)', upload)
+
     def test_companion_sources_and_hud(self):
         catalog=(JAVA/'dev/peanuts/companion/Catalog.java').read_text()
         self.assertIn('fetchSource(dev.peanuts.CommunityCompanions.NAMES, dev.peanuts.CommunityCompanions.RELEASES, true)', catalog)

@@ -86,6 +86,14 @@ public final class CatalogSmoke {
             if (!"2 / 8 名玩家".equals(L10n.format("%1$d of %2$d players", 2, 8))) throw new AssertionError("Room occupancy");
             if (!"已添加房间 C008M。游戏内搜索房间时即可看到。".equals(L10n.format("Room %1$s added. It shows up when the game looks for rooms.", "C008M"))) throw new AssertionError("Room code preserved");
             if (!"存档时间线".equals(L10n.tr("Save timeline"))) throw new AssertionError("Save timeline");
+            if (!"每秒 6 次".equals(L10n.format("%1$d times a second", 6))) throw new AssertionError("Turbo per second");
+            if (!"每 2 秒 6 次".equals(L10n.format("%1$d times in %2$d seconds", 6, 2))) throw new AssertionError("Turbo over interval");
+            if (!"每 2 秒 1 次".equals(L10n.format("once in %1$d seconds", 2)) || !"每秒 1 次".equals(L10n.tr("once a second"))) throw new AssertionError("Single turbo");
+            if (!"本次保留了 1 份存档，刚刚保存了最新一份。".equals(L10n.format("%1$d save kept this session, the last one %2$s.", 1, L10n.tr("just now")))) throw new AssertionError("Recent save");
+            if (!"本次保留了 3 份存档，3 分钟前保存了最新一份。".equals(L10n.format("%1$d saves kept this session, the last one %2$s.", 3, L10n.format("%1$d min ago", 3)))) throw new AssertionError("Save timestamp");
+            if (!"帧率上限 30 FPS".equals(L10n.format("%1$d fps limit", 30)) || !"卡顿次数".equals(L10n.tr("STUTTERS")) || !"耗电量".equals(L10n.tr("ENERGY")) || !"最高温度".equals(L10n.tr("PEAK HEAT"))) throw new AssertionError("Report labels");
+            if (!"无法发送关于《Game XYZ》的报告。".equals(L10n.format("The report about %1$s could not be sent.", "Game XYZ"))) throw new AssertionError("Report title preserved");
+
             if (!"帧率上限".equals(L10n.tr("Limit"))) throw new AssertionError("Limit");
             if (!"有可用工具包".equals(L10n.tr("Kit available"))) throw new AssertionError("Kits");
             if (!"游玩期间新增 7 个".equals(L10n.format("%1$d new while playing", 7))) throw new AssertionError("Shader count");

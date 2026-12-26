@@ -400,9 +400,19 @@ def apply():
     hook(base+'dev/peanuts/app/InGamePanel.java', [
         ('"Open the in-game panel".contentEquals(', L+'.tr("Open the in-game panel").contentEquals('),
     ])
+    hook(base+'dev/peanuts/ui/GameSheet.java', [
+        ('"What the build needs: the .nup it imports and the pack it makes, a rough "\n                + "estimate. A warning never stops Build: the build checks the space itself before it imports."',
+         L+'.tr("What the build needs: the .nup it imports and the pack it makes, a rough estimate. A warning never stops Build: the build checks the space itself before it imports.")'),
+    ])
+    hook(base+'dev/peanuts/app/SiteUpload.java', [
+        ('"The report about " + game + " was not sent: " + r.error()', L+'.format("The report about %1$s was not sent: %2$s", game, r.error())'),
+        ('"The report about " + game + " could not be sent."', L+'.format("The report about %1$s could not be sent.", game)'),
+    ])
     hook(base+'dev/peanuts/app/SiteSend.java', [
         ('ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, all);',
          'ArrayAdapter<CharSequence> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, '+L+'.items(all));'),
+        ('t.append("\\nThe log, as ").append(d.logName == null ? "run.log" : d.logName)\n                        .append(size > PREVIEW ? " (" + dev.peanuts.build.BuildLogBundle.size(Math.min(size, SiteRules.LOG_UNPACKED_MAX)) + " at most; its end is shown here):\\n\\n" : ":\\n\\n")',
+         't.append(size > PREVIEW ? '+L+'.format("\\nThe log, as %1$s (%2$s at most; its end is shown here):\\n\\n", d.logName == null ? "run.log" : d.logName, dev.peanuts.build.BuildLogBundle.size(Math.min(size, SiteRules.LOG_UNPACKED_MAX))) : '+L+'.format("\\nThe log, as %1$s:\\n\\n", d.logName == null ? "run.log" : d.logName))'),
     ])
     hook(base+'dev/peanuts/ingame/GameMenu.java', [
         ('note.setText(s == null ? "" : s);', D+'.set(note, s == null ? "" : s);'),
